@@ -39,15 +39,22 @@ function EditExercise({ exercise }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.success || data) {
+        .then(async (res) => ({ ok: res.ok, data: await res.json().catch(() => ({})) }))
+        .then(({ ok, data }) => {
+          if (ok && data.success) {
             Swal.fire({
               title: "Éxito",
               text: "Ejercicio modificado correctamente",
               icon: "success",
             }).then(() => {
               location.reload();
+            });
+          } else {
+            // Por ejemplo: ya existe otro ejercicio con ese nombre
+            Swal.fire({
+              title: "Error",
+              text: data.msg || data.message || "No se pudo modificar el ejercicio",
+              icon: "error",
             });
           }
         })

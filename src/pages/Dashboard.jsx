@@ -1,9 +1,13 @@
 import React from "react";
-import { Outlet } from "react-router-dom";
+import { useOutlet } from "react-router-dom";
 import Demo from "../components/Dashboard/Accordion";
+import Main from "./Main";
 import { Box, Flex, Heading, VStack } from "@chakra-ui/react";
 
 const Dashboard = () => {
+  // En /dashboard a secas (sin ninguna sección elegida) se muestra el Inicio
+  const outlet = useOutlet();
+
   return (
     <Flex minH="100vh" bg="gray.100">
       {/* Menú lateral izquierdo */}
@@ -27,8 +31,8 @@ const Dashboard = () => {
       </Box>
 
       {/* Contenido dinámico */}
-      <Box flex="1" p={6} overflowY="auto">
-        <Outlet />
+      <Box flex="1" bg="gray.50" p={{ base: 4, md: 8 }} overflowY="auto">
+        {outlet || <Main />}
       </Box>
     </Flex>
   );

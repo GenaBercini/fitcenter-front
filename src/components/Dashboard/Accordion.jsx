@@ -20,7 +20,7 @@ const Demo = () => {
   return (
     <Stack width="full" maxW="400px">
       <Heading size="md" color="white" mb={2}>
-        <Link to="/dashboard/main">Dashboard</Link>
+        <Link to="/dashboard/">Dashboard</Link>
       </Heading>
       <Accordion allowMultiple>
         {items.map((item) => (
