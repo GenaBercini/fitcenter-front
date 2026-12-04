@@ -44,8 +44,17 @@ function EditMembership({ membership, onSaved }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       })
-        .then((res) => res.json())
-        .then((data) => {
+        .then(async (res) => ({ ok: res.ok, data: await res.json().catch(() => ({})) }))
+        .then(({ ok, data }) => {
+          if (!ok) {
+            // Por ejemplo: ya existe otra membresía con ese nombre
+            Swal.fire({
+              title: "Error",
+              text: data.message || data.msg || "No se pudo modificar la membresía",
+              icon: "error",
+            });
+            return;
+          }
           Swal.fire({
             title: "Éxito",
             text: "Membresía modificada correctamente",
