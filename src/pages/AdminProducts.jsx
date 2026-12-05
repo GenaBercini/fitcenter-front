@@ -1,3 +1,4 @@
+import { API_URL } from "../config/api";
 "use client"
 
 import {
@@ -28,7 +29,7 @@ const Products = () => {
     const [filteredProducts, setFilteredProducts] = useState([]);
     const [searchTerm, setSearchTerm] = useState("");
     useEffect(() => {
-      fetch("http://localhost:3000/products?includeInactive=true")
+      fetch(`${API_URL}/products?includeInactive=true`)
         .then((res) => res.json())
         .then((data) => {
           
@@ -46,7 +47,7 @@ const Products = () => {
     }, []);
 
     const toggleProduct = async (product) => {
-      const res = await fetch(`http://localhost:3000/products/${product.id}`, {
+      const res = await fetch(`${API_URL}/products/${product.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ disabled: !product.disabled }),

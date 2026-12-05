@@ -22,6 +22,7 @@ import { useEffect, useState } from "react";
 import { SearchIcon } from "@chakra-ui/icons";
 import AddCategory from "../components/Dashboard/AddCategory";
 import EditCategory from "../components/Dashboard/EditCategory";
+import { API_URL } from "../config/api";
 
 const Categories = () => {
 

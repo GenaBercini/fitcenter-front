@@ -18,6 +18,7 @@ import {
 import { FaSearch } from "react-icons/fa";
 import AddMembership from "../components/Dashboard/AddMembership";
 import EditMembership from "../components/Dashboard/EditMembership";
+import { API_URL } from "../config/api";
 
 export default function AdminMemberships() {
   const [memberships, setMemberships] = useState([]);
@@ -25,7 +26,7 @@ export default function AdminMemberships() {
 
   const fetchMemberships = async () => {
     try {
-      const res = await fetch("http://localhost:3000/memberships?includeInactive=true");
+      const res = await fetch(`${API_URL}/memberships?includeInactive=true`);
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data)) {
@@ -44,7 +45,7 @@ export default function AdminMemberships() {
   };
 
   const toggleMembership = async (membership) => {
-    const res = await fetch(`http://localhost:3000/memberships/${membership.id}`, {
+    const res = await fetch(`${API_URL}/memberships/${membership.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ disabled: !membership.disabled }),

@@ -14,10 +14,14 @@ import {
   Switch,
   InputGroup,
   InputLeftElement,
+  Text,
 } from "@chakra-ui/react";
 import { FaSearch } from "react-icons/fa";
 import AddExercise from "../components/Dashboard/AddExercise";
-import EditExercise from "../components/Dashboard/EditExercise";
+import { API_URL } from "../config/api";
+
+const nombreProfesor = (p) =>
+  p ? [p.first_name, p.last_name].filter(Boolean).join(" ") || p.email : "";
 
 export default function AdminExercises() {
   const [exercises, setExercises] = useState([]);
@@ -25,7 +29,7 @@ export default function AdminExercises() {
 
   const fetchExercises = async () => {
     try {
-      const res = await fetch("http://localhost:3000/exercises?includeInactive=true");
+      const res = await fetch(`${API_URL}/exercises?includeInactive=true`);
       if (res.ok) {
         const data = await res.json();
         setExercises(Array.isArray(data) ? data : data.data || []);
@@ -36,7 +40,7 @@ export default function AdminExercises() {
   };
 
   const toggleExercise = async (exercise) => {
-    const res = await fetch(`http://localhost:3000/exercises/${exercise.id}`, {
+    const res = await fetch(`${API_URL}/exercises/${exercise.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ disabled: !exercise.disabled }),
@@ -49,9 +53,13 @@ export default function AdminExercises() {
     fetchExercises();
   }, []);
 
-  const filtered = exercises.filter((ex) =>
-    ex.name?.toLowerCase().includes(search.toLowerCase()),
-  );
+  const filtered = exercises.filter((ex) => {
+    const q = search.toLowerCase();
+    return (
+      ex.name?.toLowerCase().includes(q) ||
+      nombreProfesor(ex.professor).toLowerCase().includes(q)
+    );
+  });
 
   return (
     <Box bg="white" borderRadius="xl" p={6} shadow="sm">
@@ -71,7 +79,7 @@ export default function AdminExercises() {
             <FaSearch color="gray.300" />
           </InputLeftElement>
           <Input
-            placeholder="Buscar por nombre"
+            placeholder="Buscar por nombre o profesor"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -85,8 +93,8 @@ export default function AdminExercises() {
           <Tr>
             <Th>EJERCICIO</Th>
             <Th>TIPO DE EJERCICIO</Th>
+            <Th>PROFESOR</Th>
             <Th>ESTADO</Th>
-            <Th textAlign="right">EDITOR</Th>
           </Tr>
         </Thead>
         <Tbody>
@@ -94,6 +102,13 @@ export default function AdminExercises() {
             <Tr key={ex.id}>
               <Td fontWeight="bold">{ex.name}</Td>
               <Td color="gray.600">{ex.typeEx || "-"}</Td>
+              <Td>
+                {ex.professor ? (
+                  <Text color="gray.700">{nombreProfesor(ex.professor)}</Text>
+                ) : (
+                  <Text color="gray.400" fontStyle="italic">Sin asignar</Text>
+                )}
+              </Td>
               <Td>
                 <Badge colorScheme={ex.disabled ? "red" : "green"}>
                   {ex.disabled ? "Inactivo" : "Activo"}
@@ -104,9 +119,6 @@ export default function AdminExercises() {
                   onChange={() => toggleExercise(ex).catch(console.error)}
                   aria-label={`Cambiar estado de ${ex.name}`}
                 />
-              </Td>
-              <Td textAlign="right">
-                <EditExercise exercise={ex} onSaved={fetchExercises} />
               </Td>
             </Tr>
           ))}

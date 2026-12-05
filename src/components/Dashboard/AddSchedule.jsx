@@ -16,8 +16,8 @@ import {
   HStack,
 } from "@chakra-ui/react";
 import Swal from "sweetalert2";
+import { API_URL } from "../../config/api";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 function AddSchedule({ onSaved }) {
   const { isOpen, onOpen, onClose } = useDisclosure();

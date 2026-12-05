@@ -1,3 +1,4 @@
+import { API_URL } from "../config/api";
 "use client";
 
 import {
@@ -27,7 +28,7 @@ const Instructors = () => {
   const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
-    fetch("http://localhost:3000/users/role/instructor")
+    fetch(`${API_URL}/users/role/instructor`)
       .then((res) => res.json())
       .then((data) => {
         const list = data?.data || [];

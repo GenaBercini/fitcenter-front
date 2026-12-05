@@ -14,10 +14,13 @@ import {
   Switch,
   InputGroup,
   InputLeftElement,
+  Text,
 } from "@chakra-ui/react";
 import { FaSearch } from "react-icons/fa";
 import AddClass from "../components/Dashboard/AddClass";
 import EditClass from "../components/Dashboard/EditClass";
+import { nombreUsuario } from "../utils/useUsuariosPorRol";
+import { API_URL } from "../config/api";
 
 export default function AdminClasses() {
   const [classes, setClasses] = useState([]);
@@ -25,7 +28,7 @@ export default function AdminClasses() {
 
   const fetchClasses = async () => {
     try {
-      const res = await fetch("http://localhost:3000/activities?includeInactive=true");
+      const res = await fetch(`${API_URL}/activities?includeInactive=true`);
       if (res.ok) {
         const data = await res.json();
         setClasses(Array.isArray(data) ? data : data.data || []);
@@ -36,7 +39,7 @@ export default function AdminClasses() {
   };
 
   const toggleClass = async (activity) => {
-    const res = await fetch(`http://localhost:3000/activities/${activity.id}`, {
+    const res = await fetch(`${API_URL}/activities/${activity.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ disabled: !activity.disabled }),
@@ -49,9 +52,13 @@ export default function AdminClasses() {
     fetchClasses();
   }, []);
 
-  const filtered = classes.filter((c) =>
-    c.name?.toLowerCase().includes(search.toLowerCase()),
-  );
+  const filtered = classes.filter((c) => {
+    const q = search.toLowerCase();
+    return (
+      c.name?.toLowerCase().includes(q) ||
+      nombreUsuario(c.instructor).toLowerCase().includes(q)
+    );
+  });
 
   return (
     <Box bg="white" borderRadius="xl" p={6} shadow="sm">
@@ -71,7 +78,7 @@ export default function AdminClasses() {
             <FaSearch color="gray.300" />
           </InputLeftElement>
           <Input
-            placeholder="Buscar por clase"
+            placeholder="Buscar por clase o instructor"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -85,6 +92,7 @@ export default function AdminClasses() {
           <Tr>
             <Th>CLASE</Th>
             <Th>HORARIO</Th>
+            <Th>INSTRUCTOR</Th>
             <Th>CUPO</Th>
             <Th>ESTADO</Th>
             <Th textAlign="right">EDITOR</Th>
@@ -98,7 +106,14 @@ export default function AdminClasses() {
               <Tr key={c.id}>
                 <Td fontWeight="bold">{c.name}</Td>
                 <Td color="gray.600">
-                  {c.startTime || "--"} - {c.endTime || "--"}
+                  {c.startTime?.slice(0, 5) || "--"} - {c.endTime?.slice(0, 5) || "--"}
+                </Td>
+                <Td>
+                  {c.instructor ? (
+                    <Text color="gray.700">{nombreUsuario(c.instructor)}</Text>
+                  ) : (
+                    <Text color="gray.400" fontStyle="italic">Sin asignar</Text>
+                  )}
                 </Td>
                 <Td>{c.capacity || "-"}</Td>
                 <Td>
@@ -113,7 +128,7 @@ export default function AdminClasses() {
                   />
                 </Td>
                 <Td textAlign="right">
-                  <EditClass cls={c} />
+                  <EditClass cls={c} onSaved={fetchClasses} />
                 </Td>
               </Tr>
             );

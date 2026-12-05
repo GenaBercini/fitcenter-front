@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Modal,
   ModalOverlay,
@@ -8,68 +8,155 @@ import {
   ModalBody,
   ModalCloseButton,
   useDisclosure,
+  Alert,
+  AlertIcon,
+  AlertDescription,
   Button,
   Input,
   Select,
   FormControl,
   FormLabel,
+  FormErrorMessage,
+  FormHelperText,
 } from "@chakra-ui/react";
 import Swal from "sweetalert2";
+import { API_URL } from "../../config/api";
+
+
+/* ------------------------------------------------------------------ */
+/* Validaciones: mismas reglas que valida el back                      */
+/* (fitcenter-back/src/controllers/exercise/exercise.controllers.js)   */
+/* ------------------------------------------------------------------ */
+const LIMITES = {
+  name: { min: 2, max: 80 },
+  typeEx: { min: 2, max: 40 },
+};
+
+// Saca espacios al principio/final y deja un solo espacio entre palabras
+const limpiar = (valor) => String(valor ?? "").trim().replace(/\s+/g, " ");
+
+const validar = ({ name, typeEx, professorId }) => {
+  const errores = {};
+  const nombre = limpiar(name);
+  const tipo = limpiar(typeEx);
+
+  if (!nombre) errores.name = "El nombre del ejercicio es obligatorio";
+  else if (nombre.length < LIMITES.name.min || nombre.length > LIMITES.name.max)
+    errores.name = `El nombre debe tener entre ${LIMITES.name.min} y ${LIMITES.name.max} caracteres`;
+  else if (!/\p{L}/u.test(nombre)) errores.name = "El nombre tiene que incluir letras";
+
+  if (!tipo) errores.typeEx = "El tipo de ejercicio es obligatorio";
+  else if (tipo.length < LIMITES.typeEx.min || tipo.length > LIMITES.typeEx.max)
+    errores.typeEx = `El tipo debe tener entre ${LIMITES.typeEx.min} y ${LIMITES.typeEx.max} caracteres`;
+  else if (!/^[\p{L} ,/-]+$/u.test(tipo))
+    errores.typeEx = "Solo se permiten letras, espacios, comas, guiones o barras";
+
+  if (!professorId) errores.professorId = "Elegí el profesor al que pertenece el ejercicio";
+
+  return errores;
+};
+
+const nombreProfesor = (p) =>
+  [p.first_name, p.last_name].filter(Boolean).join(" ") || p.email;
+
+const FORM_VACIO = { name: "", typeEx: "", professorId: "" };
 
 function AddExercise({ onSaved }) {
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const [name, setName] = useState("");
-  const [typeEx, setTypeEx] = useState("Fuerza");
+  const [form, setForm] = useState(FORM_VACIO);
+  const [tocados, setTocados] = useState({}); // campos por los que ya pasó el usuario
+  const [intentoGuardar, setIntentoGuardar] = useState(false);
+  const [erroresServidor, setErroresServidor] = useState({});
+  const [errorGeneral, setErrorGeneral] = useState("");
+  const [guardando, setGuardando] = useState(false);
+  const [profesores, setProfesores] = useState({ data: [], loading: false, error: "" });
+  // El cartel de éxito se muestra recién cuando el modal terminó de cerrarse
+  // (si se abre durante la animación de cierre, la página queda con aria-hidden)
+  const mostrarExitoAlCerrar = useRef(false);
 
-  const guardar = async () => {
-    if (!name) {
-      Swal.fire({
-        title: "Error",
-        text: "Por favor, ingresa el nombre del ejercicio",
-        icon: "error",
-      });
-      return;
-    }
-
-    // Payload adaptado al modelo de Sequelize
-    const payload = {
-      name,
-      typeEx, // Campo obligatorio
-    };
-
+  /* --- Profesores para el selector --- */
+  const cargarProfesores = useCallback(async () => {
+    setProfesores({ data: [], loading: true, error: "" });
     try {
-      const res = await fetch("http://localhost:3000/exercises", {
+      const res = await fetch(`${API_URL}/users/role/professor`);
+      // El back responde 404 cuando no hay ningún usuario con ese rol
+      if (res.status === 404) {
+        setProfesores({ data: [], loading: false, error: "" });
+        return;
+      }
+      if (!res.ok) throw new Error();
+      const json = await res.json();
+      const lista = (Array.isArray(json) ? json : json.data || [])
+        .filter((p) => !p.banned)
+        .sort((a, b) => nombreProfesor(a).localeCompare(nombreProfesor(b)));
+      setProfesores({ data: lista, loading: false, error: "" });
+    } catch {
+      setProfesores({ data: [], loading: false, error: "No se pudieron cargar los profesores" });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) cargarProfesores();
+  }, [isOpen, cargarProfesores]);
+
+  /* --- Estado del formulario --- */
+  const errores = validar(form);
+  const errorDe = (campo) =>
+    erroresServidor[campo] || ((intentoGuardar || tocados[campo]) && errores[campo]) || "";
+
+  const cambiar = (campo) => (e) => {
+    const valor = e.target.value;
+    setForm((prev) => ({ ...prev, [campo]: valor }));
+    setErroresServidor((prev) => ({ ...prev, [campo]: undefined }));
+    setErrorGeneral("");
+  };
+  const tocar = (campo) => () => setTocados((prev) => ({ ...prev, [campo]: true }));
+
+  const cerrar = () => {
+    setForm(FORM_VACIO);
+    setTocados({});
+    setIntentoGuardar(false);
+    setErroresServidor({});
+    setErrorGeneral("");
+    onClose();
+  };
+
+  const sinProfesores =
+    !profesores.loading && !profesores.error && profesores.data.length === 0;
+
+  /* --- Guardar --- */
+  const guardar = async () => {
+    setIntentoGuardar(true);
+    if (Object.keys(errores).length) return;
+
+    setGuardando(true);
+    setErrorGeneral("");
+    try {
+      const res = await fetch(`${API_URL}/exercises`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          name: limpiar(form.name),
+          typeEx: limpiar(form.typeEx),
+          professorId: Number(form.professorId),
+        }),
       });
+      const data = await res.json().catch(() => ({}));
 
-      const rawText = await res.text();
-      let data = {};
-      try {
-        data = JSON.parse(rawText);
-      } catch {
-        data = { msg: rawText };
+      if (!res.ok || data.success === false) {
+        // El back devuelve los errores campo por campo en data.errors
+        if (data.errors) setErroresServidor(data.errors);
+        setErrorGeneral(data.msg || "No se pudo crear el ejercicio");
+        return;
       }
 
-      if (res.ok || data.success || data.id) {
-        Swal.fire({
-          title: "Éxito",
-          text: "Ejercicio creado correctamente",
-          icon: "success",
-        }).then(() => {
-          if (onSaved) onSaved();
-          location.reload();
-        });
-      } else {
-        Swal.fire({
-          title: "Error",
-          text: data.msg || rawText || "Error al guardar el ejercicio",
-          icon: "error",
-        });
-      }
-    } catch (err) {
-      Swal.fire({ title: "Error", text: err.message, icon: "error" });
+      mostrarExitoAlCerrar.current = true;
+      cerrar();
+      if (onSaved) onSaved();
+    } catch {
+      setErrorGeneral("No se pudo conectar con el servidor");
+    } finally {
+      setGuardando(false);
     }
   };
 
@@ -79,39 +166,113 @@ function AddExercise({ onSaved }) {
         Agregar ejercicio
       </Button>
 
-      <Modal isOpen={isOpen} onClose={onClose} isCentered>
+      <Modal
+        isOpen={isOpen}
+        onClose={cerrar}
+        isCentered
+        onCloseComplete={() => {
+          if (!mostrarExitoAlCerrar.current) return;
+          mostrarExitoAlCerrar.current = false;
+          Swal.fire({
+            title: "Éxito",
+            text: "Ejercicio creado correctamente",
+            icon: "success",
+            timer: 1800,
+            showConfirmButton: false,
+          });
+        }}
+      >
         <ModalOverlay />
         <ModalContent>
           <ModalHeader>Nuevo ejercicio</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
-            <FormControl mb={3} isRequired>
+            {errorGeneral && (
+              <Alert status="error" rounded="md" mb={4} fontSize="sm">
+                <AlertIcon />
+                <AlertDescription>{errorGeneral}</AlertDescription>
+              </Alert>
+            )}
+
+            <FormControl mb={4} isRequired isInvalid={!!errorDe("name")}>
               <FormLabel fontSize="sm">Nombre</FormLabel>
               <Input
                 placeholder="Ej: Press de banca"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+                value={form.name}
+                onChange={cambiar("name")}
+                onBlur={tocar("name")}
+                maxLength={LIMITES.name.max + 20}
               />
+              <FormErrorMessage>{errorDe("name")}</FormErrorMessage>
             </FormControl>
 
-            <FormControl mb={3} isRequired>
-              <FormLabel fontSize="sm">Tipo de ejercicio (typeEx)</FormLabel>
+            <FormControl mb={4} isRequired isInvalid={!!errorDe("typeEx")}>
+              <FormLabel fontSize="sm">Tipo de ejercicio</FormLabel>
+              <Input
+                placeholder="Ej: Piernas, Brazos..."
+                value={form.typeEx}
+                onChange={cambiar("typeEx")}
+                onBlur={tocar("typeEx")}
+                maxLength={LIMITES.typeEx.max + 20}
+              />
+              {errorDe("typeEx") ? (
+                <FormErrorMessage>{errorDe("typeEx")}</FormErrorMessage>
+              ) : (
+                <FormHelperText fontSize="xs">
+                  Grupo muscular o tipo de entrenamiento.
+                </FormHelperText>
+              )}
+            </FormControl>
+
+            <FormControl isRequired isInvalid={!!errorDe("professorId")}>
+              <FormLabel fontSize="sm">Profesor</FormLabel>
               <Select
-                value={typeEx}
-                onChange={(e) => setTypeEx(e.target.value)}
+                placeholder={
+                  profesores.loading
+                    ? "Cargando profesores..."
+                    : sinProfesores
+                      ? "No hay profesores cargados"
+                      : "Elegí un profesor"
+                }
+                value={form.professorId}
+                onChange={cambiar("professorId")}
+                onBlur={tocar("professorId")}
+                isDisabled={profesores.loading || !!profesores.error || sinProfesores}
               >
-                <option value="Fuerza">Fuerza</option>
-                <option value="Cardio">Cardio</option>
-                <option value="Flexibilidad">Flexibilidad</option>
-                <option value="Hipertrofia">Hipertrofia</option>
+                {profesores.data.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {nombreProfesor(p)}
+                  </option>
+                ))}
               </Select>
+              {profesores.error ? (
+                <FormHelperText color="red.500" fontSize="xs">
+                  {profesores.error}.{" "}
+                  <Button variant="link" size="xs" colorScheme="blue" onClick={cargarProfesores}>
+                    Reintentar
+                  </Button>
+                </FormHelperText>
+              ) : sinProfesores ? (
+                <FormHelperText fontSize="xs">
+                  Primero tiene que existir un usuario con rol profesor.
+                </FormHelperText>
+              ) : (
+                <FormErrorMessage>{errorDe("professorId")}</FormErrorMessage>
+              )}
             </FormControl>
           </ModalBody>
+
           <ModalFooter>
-            <Button colorScheme="blue" mr={3} onClick={onClose}>
-              Cerrar
+            <Button variant="ghost" mr={3} onClick={cerrar}>
+              Cancelar
             </Button>
-            <Button variant="ghost" onClick={guardar}>
+            <Button
+              colorScheme="blue"
+              onClick={guardar}
+              isLoading={guardando}
+              loadingText="Guardando"
+              isDisabled={profesores.loading || sinProfesores || !!profesores.error}
+            >
               Guardar
             </Button>
           </ModalFooter>

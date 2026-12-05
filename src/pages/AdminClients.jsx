@@ -1,3 +1,4 @@
+import { API_URL } from "../config/api";
 "use client"
 
 import {
@@ -31,7 +32,7 @@ const Clients = () => {
     //PROFESORES
 
     useEffect(() => {
-      fetch("http://localhost:3000/users/role/client")
+      fetch(`${API_URL}/users/role/client`)
         .then((res) => res.json())
         .then((data) => {
           

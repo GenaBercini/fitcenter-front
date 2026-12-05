@@ -14,6 +14,7 @@ import {
   useDisclosure,
 } from "@chakra-ui/react";
 import Swal from "sweetalert2";
+import { API_URL } from "../../config/api";
 
 function EditMembership({ membership, onSaved }) {
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -39,7 +40,7 @@ function EditMembership({ membership, onSaved }) {
         price: numericPrice,
       };
 
-      fetch(`http://localhost:3000/memberships/${membership.id}`, {
+      fetch(`${API_URL}/memberships/${membership.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

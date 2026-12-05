@@ -14,6 +14,7 @@ import {
   FormControl,
 } from "@chakra-ui/react";
 import Swal from "sweetalert2";
+import { API_URL } from "../../config/api";
 
 function AddMembership({ onSaved }) {
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -41,7 +42,7 @@ function AddMembership({ onSaved }) {
     };
 
     try {
-      const res = await fetch("http://localhost:3000/memberships", {
+      const res = await fetch(`${API_URL}/memberships`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -67,7 +68,7 @@ function AddMembership({ onSaved }) {
         });
       } else {
         Swal.fire({
-          title: "Error de Servidor",
+          title: "No se pudo crear la membresía",
           text:
             data.message ||
             data.msg ||

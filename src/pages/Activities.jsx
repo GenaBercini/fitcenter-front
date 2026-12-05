@@ -17,6 +17,7 @@ import {
 } from "@chakra-ui/react";
 import { FiArrowLeft } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
+import { API_URL } from "../config/api";
 
 export default function Activities() {
   const { user } = useAuth();
@@ -30,7 +31,7 @@ export default function Activities() {
 
   const loadData = async () => {
     try {
-      const resAct = await fetch("http://localhost:3000/activities");
+      const resAct = await fetch(`${API_URL}/activities`);
       if (resAct.ok) {
         const dataAct = await resAct.json();
         setActivities(Array.isArray(dataAct) ? dataAct : []);
@@ -38,7 +39,7 @@ export default function Activities() {
 
       if (user?.id) {
         const resIns = await fetch(
-          `http://localhost:3000/inscription/${user.id}`,
+          `${API_URL}/inscription/${user.id}`,
         );
         if (resIns.ok) {
           const dataIns = await resIns.json();
@@ -61,7 +62,7 @@ export default function Activities() {
     setProcessingId(activityId);
 
     try {
-      const res = await fetch("http://localhost:3000/inscription", {
+      const res = await fetch(`${API_URL}/inscription`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -119,7 +120,7 @@ export default function Activities() {
 
     try {
       const res = await fetch(
-        `http://localhost:3000/inscription/${inscriptionId}`,
+        `${API_URL}/inscription/${inscriptionId}`,
         {
           method: "DELETE",
         },
@@ -153,7 +154,18 @@ export default function Activities() {
     }
   };
 
-  const categories = ["Todos", "Hilado", "CrossFit", "Yoga", "Zumba"];
+  // Los filtros salen de los tipos de clase que existen (ya no es una lista fija)
+  const categories = [
+    "Todos",
+    ...[
+      ...new Map(
+        activities
+          .map((a) => String(a?.name ?? "").trim())
+          .filter(Boolean)
+          .map((nombre) => [nombre.toLowerCase(), nombre])
+      ).values(),
+    ].sort((a, b) => a.localeCompare(b)),
+  ];
 
   const filtered =
     filter === "Todos"

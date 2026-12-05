@@ -14,10 +14,14 @@ import {
   Switch,
   InputGroup,
   InputLeftElement,
+  Text,
 } from "@chakra-ui/react";
 import { FaSearch } from "react-icons/fa";
 import AddRoutine from "../components/Dashboard/AddRoutine";
-import EditRoutine from "../components/Dashboard/EditRoutine";
+import { API_URL } from "../config/api";
+
+const nombreProfesor = (p) =>
+  p ? [p.first_name, p.last_name].filter(Boolean).join(" ") || p.email || "" : "";
 
 export default function AdminRoutines() {
   const [routines, setRoutines] = useState([]);
@@ -25,7 +29,7 @@ export default function AdminRoutines() {
 
   const fetchRoutines = async () => {
     try {
-      const res = await fetch("http://localhost:3000/routines?includeInactive=true");
+      const res = await fetch(`${API_URL}/routines?includeInactive=true`);
       if (res.ok) {
         const data = await res.json();
         setRoutines(Array.isArray(data) ? data : data.data || []);
@@ -36,7 +40,7 @@ export default function AdminRoutines() {
   };
 
   const toggleRoutine = async (routine) => {
-    const res = await fetch(`http://localhost:3000/routines/${routine.id}`, {
+    const res = await fetch(`${API_URL}/routines/${routine.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ disabled: !routine.disabled }),
@@ -49,9 +53,13 @@ export default function AdminRoutines() {
     fetchRoutines();
   }, []);
 
-  const filtered = routines.filter((r) =>
-    r.typeRoutine?.toLowerCase().includes(search.toLowerCase()),
-  );
+  const filtered = routines.filter((r) => {
+    const q = search.toLowerCase();
+    return (
+      r.typeRoutine?.toLowerCase().includes(q) ||
+      nombreProfesor(r.professor).toLowerCase().includes(q)
+    );
+  });
 
   return (
     <Box bg="white" borderRadius="xl" p={6} shadow="sm">
@@ -71,7 +79,7 @@ export default function AdminRoutines() {
             <FaSearch color="gray.300" />
           </InputLeftElement>
           <Input
-            placeholder="Buscar por tipo de rutina"
+            placeholder="Buscar por tipo o profesor"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -85,8 +93,8 @@ export default function AdminRoutines() {
           <Tr>
             <Th>TIPO DE RUTINA</Th>
             <Th>DESCRIPCIÓN</Th>
+            <Th>PROFESOR</Th>
             <Th>ESTADO</Th>
-            <Th textAlign="right">EDITOR</Th>
           </Tr>
         </Thead>
         <Tbody>
@@ -100,6 +108,13 @@ export default function AdminRoutines() {
                   {r.descRoutine || r.description || "-"}
                 </Td>
                 <Td>
+                  {r.professor ? (
+                    <Text color="gray.700">{nombreProfesor(r.professor)}</Text>
+                  ) : (
+                    <Text color="gray.400" fontStyle="italic">Sin asignar</Text>
+                  )}
+                </Td>
+                <Td>
                   <Badge colorScheme={isInactive ? "red" : "green"}>
                     {isInactive ? "Inactiva" : "Activa"}
                   </Badge>
@@ -109,9 +124,6 @@ export default function AdminRoutines() {
                     onChange={() => toggleRoutine(r).catch(console.error)}
                     aria-label={`Cambiar estado de ${r.typeRoutine}`}
                   />
-                </Td>
-                <Td textAlign="right">
-                  <EditRoutine routine={r} onSaved={fetchRoutines} />
                 </Td>
               </Tr>
             );

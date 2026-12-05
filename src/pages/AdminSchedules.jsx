@@ -18,8 +18,8 @@ import {
 import { FaSearch } from "react-icons/fa";
 import AddSchedule from "../components/Dashboard/AddSchedule";
 import EditSchedule from "../components/Dashboard/EditSchedule";
+import { API_URL } from "../config/api";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 export default function AdminSchedules() {
   const [schedules, setSchedules] = useState([]);
