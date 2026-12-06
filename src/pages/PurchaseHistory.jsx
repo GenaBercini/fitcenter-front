@@ -13,7 +13,7 @@ import {
 import { FaShoppingCart } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { getImageUrl } from "../config/api";
+import { API_URL, getImageUrl } from "../config/api";
 
 const currency = new Intl.NumberFormat("es-AR", {
   style: "currency",
@@ -59,7 +59,7 @@ const PurchaseHistory = () => {
     }
 
     setLoading(true);
-    fetch(`http://localhost:3000/cart/all/${authUser.id}`)
+    fetch(`${API_URL}/cart/all/${authUser.id}`)
       .then((res) => res.json())
       .then((data) => {
         const carts = Array.isArray(data) ? data : data.data || [];

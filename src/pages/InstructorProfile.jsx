@@ -15,6 +15,8 @@ import { FaEdit, FaTrash } from "react-icons/fa";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import CreateActivityModal from "./CreateActivityModal";
+import Swal from "sweetalert2";
+import { API_URL } from "../config/api";
 
 export default function InstructorProfile() {
   const { user } = useAuth();
@@ -32,11 +34,11 @@ export default function InstructorProfile() {
   const fetchInstructor = async () => {
     try {
       if (!user?.id) return;
-      const res = await fetch(`http://localhost:3000/users/${user.id}`);
+      const res = await fetch(`${API_URL}/users/${user.id}`);
       if (!res.ok) throw new Error(`Error HTTP: ${res.status}`);
       const data = await res.json();
       const activitiesRes = await fetch(
-        `http://localhost:3000/activities?instructorId=${user.id}`,
+        `${API_URL}/activities?instructorId=${user.id}`,
       );
       if (!activitiesRes.ok) {
         throw new Error(`Error HTTP: ${activitiesRes.status}`);
@@ -63,25 +65,57 @@ export default function InstructorProfile() {
 
   const handleDeleteActivity = async (activityId) => {
     if (!activityId) return;
-    const ok = window.confirm("¿Eliminar esta actividad?");
-    if (!ok) return;
+    const clase = instructor?.activities?.find((a) => a.id === activityId);
+    const horario = clase
+      ? ` de ${String(clase.startTime).slice(0, 5)} a ${String(clase.endTime).slice(0, 5)}`
+      : "";
+
+    const { isConfirmed } = await Swal.fire({
+      icon: "warning",
+      title: clase ? `¿Eliminar la clase de "${clase.name}"${horario}?` : "¿Eliminar esta clase?",
+      text: "Las personas inscriptas van a dejar de verla. No se puede deshacer.",
+      showCancelButton: true,
+      confirmButtonText: "Sí, eliminar",
+      cancelButtonText: "Cancelar",
+      confirmButtonColor: "#E53E3E",
+      reverseButtons: true,
+      focusCancel: true,
+    });
+    if (!isConfirmed) return;
 
     try {
       const res = await fetch(
-        `http://localhost:3000/activities/${activityId}`,
+        `${API_URL}/activities/${activityId}`,
         { method: "DELETE" },
       );
 
       if (!res.ok) {
         const txt = await res.text();
-        throw new Error(txt || "Error al eliminar actividad");
+        let data = {};
+        try {
+          data = JSON.parse(txt);
+        } catch {
+          data = { msg: txt };
+        }
+        throw new Error(data.msg || data.message || "Error al eliminar la clase");
       }
       setInstructor((prev) => ({
         ...prev,
         activities: prev.activities.filter((a) => a.id !== activityId),
       }));
+      Swal.fire({
+        icon: "success",
+        title: "Clase eliminada",
+        text: clase ? `La clase de "${clase.name}"${horario} se eliminó.` : undefined,
+        timer: 2000,
+        showConfirmButton: false,
+      });
     } catch (err) {
-      alert("Error al eliminar actividad: " + err.message);
+      Swal.fire({
+        icon: "error",
+        title: "No se pudo eliminar la clase",
+        text: err.message || "Ocurrió un error inesperado",
+      });
     }
   };
 

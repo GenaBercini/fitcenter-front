@@ -79,10 +79,13 @@ function EditCategory({category}) {
                 .then(() => {
                     location.reload();
                 });
+                } else {
+                // Por ejemplo: ya existe otra categoría con ese nombre
+                Swal.fire({ title: "No se pudo modificar la categoría", text: data.msg || data.message || "Error al modificar la categoría", icon: "error" });
                 }
             })
             .catch(err => {
-                Swal.fire({ title: "Error", text: err, icon: "error" })
+                Swal.fire({ title: "Error", text: err.message, icon: "error" })
             });
         } else {
             Swal.fire({ title: "Error", text: "Completar todos los campos", icon: "error" })

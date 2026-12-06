@@ -13,6 +13,7 @@ import {
   useToast,
 } from "@chakra-ui/react";
 import { useState } from "react";
+import { API_URL } from "../config/api";
 
 export default function CreateExerciseModal({ isOpen, onClose }) {
   const [name, setName] = useState("");
@@ -25,7 +26,7 @@ export default function CreateExerciseModal({ isOpen, onClose }) {
     setLoading(true);
 
     try {
-      const res = await fetch("http://localhost:3000/exercises", {
+      const res = await fetch(`${API_URL}/exercises`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, typeEx }),

@@ -9,14 +9,23 @@ import {
   Button,
   FormControl,
   FormLabel,
+  FormErrorMessage,
+  FormHelperText,
   Input,
-  Select,
   Textarea,
   VStack,
   HStack,
   useToast,
 } from "@chakra-ui/react";
 import { useState, useEffect } from "react";
+import {
+  MAX_CLASES_A_LA_VEZ,
+  horaCorta,
+  limpiar,
+  useTiposDeClase,
+  validarClase,
+} from "../utils/clases";
+import { API_URL } from "../config/api";
 
 export default function CreateActivityModal({
   isOpen,
@@ -33,15 +42,28 @@ export default function CreateActivityModal({
     capacity: "",
   });
   const [loading, setLoading] = useState(false);
+  const [intentoGuardar, setIntentoGuardar] = useState(false);
+  const [erroresServidor, setErroresServidor] = useState({});
   const toast = useToast();
+  const tipos = useTiposDeClase(isOpen);
+
+  // El instructor que crea la clase desde su perfil ya es el instructor
+  const errores = validarClase(newActivity, { pedirInstructor: false });
+  const errorDe = (campo) =>
+    erroresServidor[campo] || (intentoGuardar && errores[campo]) || "";
+  const cambiar = (campo) => (e) => {
+    const valor = e.target.value;
+    setNewActivity((prev) => ({ ...prev, [campo]: valor }));
+    setErroresServidor((prev) => ({ ...prev, [campo]: undefined }));
+  };
 
   useEffect(() => {
     if (editingActivity) {
       setNewActivity({
         name: editingActivity.name || "",
         description: editingActivity.description || "",
-        startTime: editingActivity.startTime || "",
-        endTime: editingActivity.endTime || "",
+        startTime: horaCorta(editingActivity.startTime),
+        endTime: horaCorta(editingActivity.endTime),
         capacity: editingActivity.capacity || "",
       });
     } else {
@@ -53,42 +75,62 @@ export default function CreateActivityModal({
         capacity: "",
       });
     }
+    setIntentoGuardar(false);
+    setErroresServidor({});
   }, [editingActivity, isOpen]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setIntentoGuardar(true);
+    if (Object.keys(errores).length) return;
     setLoading(true);
+
+    const datos = {
+      ...newActivity,
+      name: limpiar(newActivity.name),
+      description: limpiar(newActivity.description) || null,
+      capacity: Number(newActivity.capacity),
+    };
 
     try {
       let res;
       if (editingActivity) {
         res = await fetch(
-          `http://localhost:3000/activities/${editingActivity.id}`,
+          `${API_URL}/activities/${editingActivity.id}`,
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              ...newActivity,
+              ...datos,
               instructorId,
               approved: editingActivity.approved,
             }),
           },
         );
       } else {
-        res = await fetch("http://localhost:3000/activities", {
+        res = await fetch(`${API_URL}/activities`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             instructorId,
-            ...newActivity,
+            ...datos,
             approved: false,
           }),
         });
       }
 
       if (!res.ok) {
+        // El back responde { msg, errors } (por ejemplo, si ya hay 2 clases
+        // del mismo tipo en ese horario)
         const txt = await res.text();
-        throw new Error(txt || "Error al procesar la actividad");
+        let data = {};
+        try {
+          data = JSON.parse(txt);
+        } catch {
+          data = { msg: txt };
+        }
+        if (data.errors && res.status !== 409) setErroresServidor(data.errors);
+        throw new Error(data.msg || "Error al procesar la actividad");
       }
 
       toast({
@@ -105,7 +147,7 @@ export default function CreateActivityModal({
         title: "Error",
         description: err.message,
         status: "error",
-        duration: 3000,
+        duration: 6000,
         isClosable: true,
       });
     } finally {
@@ -121,82 +163,75 @@ export default function CreateActivityModal({
           {editingActivity ? "Editar Actividad" : "Crear Nueva Actividad"}
         </ModalHeader>
         <ModalCloseButton color="white" />
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
           <ModalBody pt={4}>
             <VStack spacing={4}>
-              <FormControl isRequired>
-                <FormLabel>Nombre de la Actividad</FormLabel>
-                <Select
-                  placeholder="Seleccioná una actividad"
+              <FormControl isRequired isInvalid={!!errorDe("name")}>
+                <FormLabel>Tipo de clase</FormLabel>
+                <Input
+                  placeholder="Ej: CrossFit, Pilates, Funcional..."
+                  list="tipos-de-clase-instructor"
+                  autoComplete="off"
                   value={newActivity.name}
-                  onChange={(e) =>
-                    setNewActivity({ ...newActivity, name: e.target.value })
-                  }
-                >
-                  <option value="Hilado">Hilado</option>
-                  <option value="CrossFit">CrossFit</option>
-                  <option value="Yoga">Yoga</option>
-                  <option value="Zumba">Zumba</option>
-                </Select>
+                  onChange={cambiar("name")}
+                />
+                <datalist id="tipos-de-clase-instructor">
+                  {tipos.map((t) => (
+                    <option key={t} value={t} />
+                  ))}
+                </datalist>
+                {errorDe("name") ? (
+                  <FormErrorMessage>{errorDe("name")}</FormErrorMessage>
+                ) : (
+                  <FormHelperText fontSize="xs">
+                    Elegí uno existente o escribí uno nuevo. Puede haber hasta{" "}
+                    {MAX_CLASES_A_LA_VEZ} clases del mismo tipo a la vez.
+                  </FormHelperText>
+                )}
               </FormControl>
 
-              <FormControl>
+              <FormControl isInvalid={!!errorDe("description")}>
                 <FormLabel>Descripción</FormLabel>
                 <Textarea
                   placeholder="Breve descripción"
                   value={newActivity.description}
-                  onChange={(e) =>
-                    setNewActivity({
-                      ...newActivity,
-                      description: e.target.value,
-                    })
-                  }
+                  onChange={cambiar("description")}
                 />
+                <FormErrorMessage>{errorDe("description")}</FormErrorMessage>
               </FormControl>
 
-              <HStack w="100%">
-                <FormControl isRequired>
+              <HStack w="100%" align="flex-start">
+                <FormControl isRequired isInvalid={!!errorDe("startTime")}>
                   <FormLabel>Hora de Inicio</FormLabel>
                   <Input
                     type="time"
                     value={newActivity.startTime}
-                    onChange={(e) =>
-                      setNewActivity({
-                        ...newActivity,
-                        startTime: e.target.value,
-                      })
-                    }
+                    onChange={cambiar("startTime")}
                   />
+                  <FormErrorMessage>{errorDe("startTime")}</FormErrorMessage>
                 </FormControl>
 
-                <FormControl isRequired>
+                <FormControl isRequired isInvalid={!!errorDe("endTime")}>
                   <FormLabel>Hora de Fin</FormLabel>
                   <Input
                     type="time"
                     value={newActivity.endTime}
-                    onChange={(e) =>
-                      setNewActivity({
-                        ...newActivity,
-                        endTime: e.target.value,
-                      })
-                    }
+                    onChange={cambiar("endTime")}
                   />
+                  <FormErrorMessage>{errorDe("endTime")}</FormErrorMessage>
                 </FormControl>
               </HStack>
 
-              <FormControl isRequired>
+              <FormControl isRequired isInvalid={!!errorDe("capacity")}>
                 <FormLabel>Cupo Máximo</FormLabel>
                 <Input
                   type="number"
                   min="1"
+                  step="1"
                   value={newActivity.capacity}
-                  onChange={(e) =>
-                    setNewActivity({
-                      ...newActivity,
-                      capacity: e.target.value,
-                    })
-                  }
+                  onChange={cambiar("capacity")}
                 />
+                <FormErrorMessage>{errorDe("capacity")}</FormErrorMessage>
               </FormControl>
             </VStack>
           </ModalBody>

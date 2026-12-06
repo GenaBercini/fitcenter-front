@@ -3,18 +3,22 @@ import { useState } from "react";
 export function useFormValidation(initialValues = {}) {
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
+  // Campos que la persona ya tocó: solo esos muestran error mientras escribe
+  const [touched, setTouched] = useState({});
 
   const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const validatePassword = (password) =>
     /.{6,}/.test(password) &&
     (password.match(/[A-Z]/g) || []).length >= 2 &&
     /[0-9]/.test(password);
-  const validateAddress = (address) => address && address.trim().length >= 5;
-  const validateImage = (url) =>
-    /^(https?:\/\/.*\.(?:png|jpg|jpeg))$/i.test(url);
-  const validateMatricula = (mat) => /^[A-Za-z0-9-]+$/.test(mat);
-  const validateName = (name) => /^[A-Za-zÀ-ÿ\s]+$/.test(name);
-  const validatePhone = (phone) => /^[0-9]+$/.test(phone);
+  // Mismas reglas que valida el back al registrar (users.controller.js)
+  const validateAddress = (address) => {
+    const largo = String(address || "").trim().length;
+    return largo >= 5 && largo <= 120;
+  };
+  const validateMatricula = (mat) => /^[A-Za-z0-9-]{2,30}$/.test(String(mat || "").trim());
+  const validateName = (name) => /^[\p{L}' -]{2,50}$/u.test(String(name || "").trim());
+  const validatePhone = (phone) => /^[0-9]{7,15}$/.test(String(phone || "").replace(/[\s-]/g, ""));
 
   const validateForm = (fields = Object.keys(values), valuesToValidate = values) => {
     const newErrors = {};
@@ -38,29 +42,31 @@ export function useFormValidation(initialValues = {}) {
             newErrors.confirmPassword = "Las contraseñas no coinciden";
           break;
         case "nombre":
-        case "apellido":
-          if (value.apellido && !validateName(value.apellido))
-            newErrors.apellido = "Apellido solo debe contener letras";
-          if (value.nombre && !validateName(value.nombre))
-            newErrors.nombre = "Nombre solo debe contener letras";
+        case "apellido": {
+          const etiqueta = field === "nombre" ? "El nombre" : "El apellido";
+          if (!value || !String(value).trim()) newErrors[field] = `${etiqueta} es obligatorio`;
+          else if (!validateName(value))
+            newErrors[field] = `${etiqueta} solo puede tener letras (2 a 50)`;
           break;
+        }
         case "celular":
-          if (value.celular && !validatePhone(value.celular))
-            newErrors.celular = "Celular solo debe contener números";
+          if (!value || !String(value).trim()) newErrors.celular = "El celular es obligatorio";
+          else if (!validatePhone(value))
+            newErrors.celular = "El celular solo puede tener números (7 a 15)";
           break;
         case "direccion":
-          if (value.direccion && !validateAddress(value.direccion))
-            newErrors.direccion = "Dirección demasiado corta";
+          if (!value || !String(value).trim()) newErrors.direccion = "La dirección es obligatoria";
+          else if (!validateAddress(value))
+            newErrors.direccion = "La dirección debe tener entre 5 y 120 caracteres";
           break;
         case "imagen":
-          if (value.image && !validateImage(value))
-            newErrors.imagen = "Debe ser una URL válida (.jpg, .jpeg, .png)";
+          // La foto es opcional: no se valida acá (el tipo y el tamaño se controlan al elegirla)
           break;
         case "nroMatricula":
           if (!value) newErrors.nroMatricula = "La matrícula es obligatoria";
           else if (!validateMatricula(value)) {
             newErrors.nroMatricula =
-              "Matrícula solo puede contener letras, números o guiones";
+              "Matrícula: letras, números o guiones (2 a 30)";
           }
           break;
         case "esInstructor":
@@ -78,13 +84,16 @@ export function useFormValidation(initialValues = {}) {
 
   const handleChange = (field, value) => {
     const newValues = { ...values, [field]: value };
+    const newTouched = { ...touched, [field]: true };
     setValues(newValues);
-    validateForm(Object.keys(newValues), newValues);
+    setTouched(newTouched);
+    validateForm(Object.keys(newTouched), newValues);
   };
 
   const handleResetForm = (initialValues) => {
     setValues(initialValues);
     setErrors({});
+    setTouched({});
   };
 
   return {

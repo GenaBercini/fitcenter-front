@@ -72,7 +72,7 @@ function AddCategory({ buttonLabel = "Agregar categoría" }) {
         });
       } else {
         Swal.fire({
-          title: "Error de Servidor",
+          title: "No se pudo crear la categoría",
           text:
             data.msg ||
             data.message ||

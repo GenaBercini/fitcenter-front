@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   Modal,
   ModalOverlay,
@@ -8,71 +8,117 @@ import {
   ModalBody,
   ModalCloseButton,
   useDisclosure,
+  Alert,
+  AlertIcon,
+  AlertDescription,
   Button,
   Input,
   Switch,
   FormLabel,
   FormControl,
+  FormErrorMessage,
 } from "@chakra-ui/react";
 import Swal from "sweetalert2";
+import { API_URL } from "../../config/api";
+import useUsuariosPorRol, { listaNoDisponible } from "../../utils/useUsuariosPorRol";
+import SelectUsuario from "./SelectUsuario";
+
+/* Mismas reglas que valida el back (routines.controllers.js) */
+const LIMITES = {
+  typeRoutine: { min: 2, max: 60 },
+  descRoutine: { min: 2, max: 255 },
+};
+
+const limpiar = (valor) => String(valor ?? "").trim().replace(/\s+/g, " ");
+
+const validar = ({ typeRoutine, descRoutine, professorId }) => {
+  const errores = {};
+  const tipo = limpiar(typeRoutine);
+  const desc = limpiar(descRoutine);
+
+  if (!tipo) errores.typeRoutine = "El tipo de rutina es obligatorio";
+  else if (tipo.length < LIMITES.typeRoutine.min || tipo.length > LIMITES.typeRoutine.max)
+    errores.typeRoutine = `El tipo debe tener entre ${LIMITES.typeRoutine.min} y ${LIMITES.typeRoutine.max} caracteres`;
+  else if (!/\p{L}/u.test(tipo)) errores.typeRoutine = "El tipo tiene que incluir letras";
+
+  if (!desc) errores.descRoutine = "La descripción es obligatoria";
+  else if (desc.length < LIMITES.descRoutine.min || desc.length > LIMITES.descRoutine.max)
+    errores.descRoutine = `La descripción debe tener entre ${LIMITES.descRoutine.min} y ${LIMITES.descRoutine.max} caracteres`;
+  else if (!/\p{L}/u.test(desc)) errores.descRoutine = "La descripción tiene que incluir letras";
+
+  if (!professorId) errores.professorId = "Elegí el profesor al que pertenece la rutina";
+  return errores;
+};
+
+const FORM_VACIO = { typeRoutine: "", descRoutine: "", professorId: "", activa: true };
 
 function AddRoutine({ onSaved }) {
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const [typeRoutine, setTypeRoutine] = useState("");
-  const [descRoutine, setDescRoutine] = useState("");
-  const [activo, setActivo] = useState(0); // 0 = Activa (disabled: false), 1 = Inactiva (disabled: true)
+  const [form, setForm] = useState(FORM_VACIO);
+  const [tocados, setTocados] = useState({});
+  const [intentoGuardar, setIntentoGuardar] = useState(false);
+  const [erroresServidor, setErroresServidor] = useState({});
+  const [errorGeneral, setErrorGeneral] = useState("");
+  const [guardando, setGuardando] = useState(false);
+  const profesores = useUsuariosPorRol("professor", isOpen);
+
+  // El cartel de éxito se muestra recién cuando el modal terminó de cerrarse
+  // (si se abre durante la animación de cierre, la página queda con aria-hidden)
+  const rutinaCreada = useRef(null);
+
+  const errores = validar(form);
+  const errorDe = (campo) =>
+    erroresServidor[campo] || ((intentoGuardar || tocados[campo]) && errores[campo]) || "";
+
+  const cambiar = (campo) => (e) => {
+    const valor = e.target.value;
+    setForm((prev) => ({ ...prev, [campo]: valor }));
+    setErroresServidor((prev) => ({ ...prev, [campo]: undefined }));
+    setErrorGeneral("");
+  };
+  const tocar = (campo) => () => setTocados((prev) => ({ ...prev, [campo]: true }));
+
+  const cerrar = () => {
+    setForm(FORM_VACIO);
+    setTocados({});
+    setIntentoGuardar(false);
+    setErroresServidor({});
+    setErrorGeneral("");
+    onClose();
+  };
 
   const guardar = async () => {
-    if (!typeRoutine || !descRoutine) {
-      Swal.fire({
-        title: "Error",
-        text: "Por favor, completa el tipo de rutina y la descripción",
-        icon: "error",
-      });
-      return;
-    }
+    setIntentoGuardar(true);
+    if (Object.keys(errores).length) return;
 
-    // Payload adaptado al modelo de Sequelize Routine
-    const payload = {
-      typeRoutine,
-      descRoutine, // Nombre de columna exacto en Sequelize
-      disabled: activo === 1, // disabled: false = Activa, true = Inactiva
-      professorId: null,
-    };
-
+    setGuardando(true);
+    setErrorGeneral("");
     try {
-      const res = await fetch("http://localhost:3000/routines", {
+      const res = await fetch(`${API_URL}/routines`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          typeRoutine: limpiar(form.typeRoutine),
+          descRoutine: limpiar(form.descRoutine),
+          professorId: Number(form.professorId),
+          disabled: !form.activa,
+        }),
       });
+      const data = await res.json().catch(() => ({}));
 
-      const rawText = await res.text();
-      let data = {};
-      try {
-        data = JSON.parse(rawText);
-      } catch {
-        data = { msg: rawText };
+      if (!res.ok || data.success === false) {
+        if (data.errors) setErroresServidor(data.errors);
+        setErrorGeneral(data.msg || "No se pudo crear la rutina");
+        return;
       }
 
-      if (res.ok || data.success || data.id) {
-        Swal.fire({
-          title: "Éxito",
-          text: data.msg || "Rutina creada correctamente",
-          icon: "success",
-        }).then(() => {
-          if (onSaved) onSaved();
-          location.reload();
-        });
-      } else {
-        Swal.fire({
-          title: "Error",
-          text: data.msg || rawText || "Error al crear la rutina",
-          icon: "error",
-        });
-      }
-    } catch (err) {
-      Swal.fire({ title: "Error", text: err.message, icon: "error" });
+      rutinaCreada.current = data.data?.typeRoutine || limpiar(form.typeRoutine);
+      cerrar();
+      if (onSaved) onSaved();
+    } catch {
+      setErrorGeneral("No se pudo conectar con el servidor");
+    } finally {
+      setGuardando(false);
     }
   };
 
@@ -82,46 +128,90 @@ function AddRoutine({ onSaved }) {
         Agregar Rutina
       </Button>
 
-      <Modal isOpen={isOpen} onClose={onClose} isCentered>
+      <Modal
+        isOpen={isOpen}
+        onClose={cerrar}
+        isCentered
+        onCloseComplete={() => {
+          if (!rutinaCreada.current) return;
+          const nombre = rutinaCreada.current;
+          rutinaCreada.current = null;
+          Swal.fire({
+            title: "Rutina creada",
+            text: `"${nombre}" se creó correctamente.`,
+            icon: "success",
+            timer: 1800,
+            showConfirmButton: false,
+          });
+        }}
+      >
         <ModalOverlay />
         <ModalContent>
           <ModalHeader>Nueva rutina</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
-            <FormControl mb={3} isRequired>
+            {errorGeneral && (
+              <Alert status="error" rounded="md" mb={4} fontSize="sm">
+                <AlertIcon />
+                <AlertDescription>{errorGeneral}</AlertDescription>
+              </Alert>
+            )}
+
+            <FormControl mb={4} isRequired isInvalid={!!errorDe("typeRoutine")}>
               <FormLabel fontSize="sm">Tipo de rutina</FormLabel>
               <Input
                 placeholder="Ej: Hipertrofia / Torso-Pierna"
-                value={typeRoutine}
-                onChange={(e) => setTypeRoutine(e.target.value)}
+                value={form.typeRoutine}
+                onChange={cambiar("typeRoutine")}
+                onBlur={tocar("typeRoutine")}
               />
+              <FormErrorMessage>{errorDe("typeRoutine")}</FormErrorMessage>
             </FormControl>
 
-            <FormControl mb={3} isRequired>
+            <FormControl mb={4} isRequired isInvalid={!!errorDe("descRoutine")}>
               <FormLabel fontSize="sm">Descripción</FormLabel>
               <Input
                 placeholder="Descripción detallada"
-                value={descRoutine}
-                onChange={(e) => setDescRoutine(e.target.value)}
+                value={form.descRoutine}
+                onChange={cambiar("descRoutine")}
+                onBlur={tocar("descRoutine")}
               />
+              <FormErrorMessage>{errorDe("descRoutine")}</FormErrorMessage>
             </FormControl>
 
+            <SelectUsuario
+              mb={4}
+              label="Profesor"
+              rolTexto="profesor"
+              lista={profesores}
+              value={form.professorId}
+              onChange={cambiar("professorId")}
+              onBlur={tocar("professorId")}
+              error={errorDe("professorId")}
+            />
+
             <FormControl display="flex" alignItems="center">
-              <FormLabel mb="0">
-                {activo === 0 ? "Activa" : "Inactiva"}
+              <FormLabel mb="0" fontSize="sm">
+                {form.activa ? "Activa" : "Inactiva"}
               </FormLabel>
               <Switch
-                isChecked={activo === 0}
-                onChange={() => setActivo(activo === 0 ? 1 : 0)}
+                isChecked={form.activa}
+                onChange={() => setForm((prev) => ({ ...prev, activa: !prev.activa }))}
               />
             </FormControl>
           </ModalBody>
 
           <ModalFooter>
-            <Button colorScheme="blue" mr={3} onClick={onClose}>
-              Cerrar
+            <Button variant="ghost" mr={3} onClick={cerrar}>
+              Cancelar
             </Button>
-            <Button variant="ghost" onClick={guardar}>
+            <Button
+              colorScheme="blue"
+              onClick={guardar}
+              isLoading={guardando}
+              loadingText="Guardando"
+              isDisabled={listaNoDisponible(profesores)}
+            >
               Guardar
             </Button>
           </ModalFooter>
