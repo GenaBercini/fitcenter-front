@@ -1,4 +1,4 @@
-export const API_URL = import.meta.env.VITE_API_URL || "https://fitcenter-back.onrender.com";
+export const API_URL = import.meta.env.VITE_API_URL || "https://fitcenter-back-ay1a.onrender.com";
 
 // Las imágenes de productos pueden venir de dos formas:
 // - Una URL completa (https://...), por ejemplo de Supabase.
