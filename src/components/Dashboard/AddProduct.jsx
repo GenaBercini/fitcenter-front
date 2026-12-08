@@ -23,7 +23,7 @@ import {
 } from "@chakra-ui/react";
 import Swal from "sweetalert2";
 
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL } from "../../config/api";
 
 function AddProduct() {
   const { isOpen, onOpen, onClose } = useDisclosure();

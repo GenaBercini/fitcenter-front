@@ -5,7 +5,7 @@ import ProductDetail from "./ProductDetail";
 import { useEffect } from "react";
 import { getImageUrl } from "../../config/api";
 
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL } from "../../config/api";
 
 export default function ProductsSection() {
   const [selectedProduct, setSelectedProduct] = useState(null);

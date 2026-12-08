@@ -22,7 +22,7 @@ import { useEffect, useState } from "react";
 import { SearchIcon } from "@chakra-ui/icons";
 import AddCategory from "../components/Dashboard/AddCategory";
 import EditCategory from "../components/Dashboard/EditCategory";
-import { API_URL } from "../config/api";
+import { API_URL, getImageUrl } from "../config/api";
 
 const Categories = () => {
 
@@ -33,7 +33,7 @@ const Categories = () => {
     //CATEGORIAS
 
     useEffect(() => {
-      fetch("http://localhost:3000/categories?includeInactive=true")
+      fetch(`${API_URL}/categories?includeInactive=true`)
         .then((res) => res.json())
         .then((data) => {
           
@@ -51,7 +51,7 @@ const Categories = () => {
     }, []);
 
     const toggleCategory = async (category) => {
-      const res = await fetch(`http://localhost:3000/categories/${category.id}`, {
+      const res = await fetch(`${API_URL}/categories/${category.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ disabled: !category.disabled }),
@@ -126,7 +126,7 @@ const Categories = () => {
                         src={
                         category.img instanceof File
                             ? URL.createObjectURL(category.img)   // si es File, mostrar vista previa
-                            : "http://localhost:3000/uploads/" + category.img // si es string, usar URL del servidor
+                            : getImageUrl(category.img) // si es string, usar URL del servidor
                         }
                         alt="Vista previa"
                         style={{ width: "80px", borderRadius: "8px"}}
