@@ -29,7 +29,6 @@ const Professors = () => {
     const [filteredProfessors, setFilteredProfessors] = useState([]);
     const [searchTerm, setSearchTerm] = useState("");
 
-    //PROFESORES
 
     useEffect(() => {
       fetch(`${API_URL}/users/role/professor`)
@@ -49,7 +48,6 @@ const Professors = () => {
     }, []);
 
 
-    //FILTRO DE BUSQUEDA
     const handleSearch = (e) => {
       const value = e.target.value.toLowerCase();
       setSearchTerm(value);

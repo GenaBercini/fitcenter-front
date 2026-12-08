@@ -61,7 +61,6 @@ const Products = () => {
     };
 
 
-    //FILTRO DE BUSQUEDA Y PRECIO
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
 

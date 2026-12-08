@@ -120,8 +120,7 @@ export default function CreateActivityModal({
       }
 
       if (!res.ok) {
-        // El back responde { msg, errors } (por ejemplo, si ya hay 2 clases
-        // del mismo tipo en ese horario)
+        // El back responde { msg, errors }
         const txt = await res.text();
         let data = {};
         try {

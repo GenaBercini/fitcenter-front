@@ -17,17 +17,13 @@ function EditCategory({category}) {
        
     }
 
-    //NOMBRE
     const [categoryName, setName] = useState(category.name);
 
-    //IMAGEN
     const [image, setImage] = useState(category.img);
 
 
-    //ACTIVO
     const [activo, setActivo] = useState(0);
 
-    //EDITAR
     function editar () {
     
         if(categoryName != "" &&
@@ -47,7 +43,6 @@ function EditCategory({category}) {
             .then(res => res.json())
             .then(data => {
                 if(data.success){
-                //modal
                 Swal.fire({ title: "Éxito", text: data.msg, icon: "success" })
                 .then(() => {
                     location.reload();
@@ -84,7 +79,7 @@ function EditCategory({category}) {
                 <img
                 src={
                 image instanceof File
-                    ? URL.createObjectURL(image)   // si es File, mostrar vista previa
+                    ? URL.createObjectURL(image)
                     : `${API_URL}/uploads/${image}` // si es string, usar URL del servidor
                 }
                 alt="Vista previa"

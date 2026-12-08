@@ -24,7 +24,7 @@ const plans = [
       "Uso de máquinas de musculación y cardio",
       "Acceso a vestuarios",
     ],
-    scale: 0.9, // pequeño
+    scale: 0.9,
   },
   {
     name: "Premium",
@@ -34,7 +34,7 @@ const plans = [
       "Acceso a clases grupales",
       "Zona exclusiva para miembros VIP",
     ],
-    scale: 1, // mediano
+    scale: 1,
   },
 ];
 

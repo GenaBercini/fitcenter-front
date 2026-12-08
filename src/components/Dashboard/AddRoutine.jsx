@@ -62,8 +62,7 @@ function AddRoutine({ onSaved }) {
   const [guardando, setGuardando] = useState(false);
   const profesores = useUsuariosPorRol("professor", isOpen);
 
-  // El cartel de éxito se muestra recién cuando el modal terminó de cerrarse
-  // (si se abre durante la animación de cierre, la página queda con aria-hidden)
+  // El cartel de éxito se muestra cuando el modal terminó de cerrarse
   const rutinaCreada = useRef(null);
 
   const errores = validar(form);

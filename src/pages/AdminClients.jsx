@@ -29,7 +29,6 @@ const Clients = () => {
     const [filteredClients, setFilteredClients] = useState([]);
     const [searchTerm, setSearchTerm] = useState("");
 
-    //PROFESORES
 
     useEffect(() => {
       fetch(`${API_URL}/users/role/client`)
@@ -49,7 +48,6 @@ const Clients = () => {
     }, []);
 
 
-    //FILTRO DE BUSQUEDA
     const handleSearch = (e) => {
       const value = e.target.value.toLowerCase();
       setSearchTerm(value);

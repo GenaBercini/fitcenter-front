@@ -59,7 +59,6 @@ export default function NavBar() {
             rounded="2xl"
             shadow="sm"
           >
-            {/* Logo de la marca */}
             <Box
               as="button"
               onClick={() => navigate("/")}

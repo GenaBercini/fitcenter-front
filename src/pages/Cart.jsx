@@ -99,7 +99,6 @@ export default function Cart() {
     );
   }
 
-  // Filtrado seguro de items válidos antes del renderizado
   const validItems = Array.isArray(cart.items)
     ? cart.items.filter((item) => item && item.product)
     : [];

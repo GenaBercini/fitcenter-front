@@ -33,7 +33,6 @@ function AddMembership({ onSaved }) {
 
     const valorPrecio = parseFloat(price) || 0;
 
-    // Se envían todas las alternativas de nombre para empatar la desestructuración del controlador
     const payload = {
       type: type,
       monthly_price: valorPrecio,

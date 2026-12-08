@@ -84,7 +84,6 @@ function HomeView() {
           ? inscriptionData.data
           : [];
 
-        // Mapear todas las actividades y turnos de forma segura
         const activityInscriptions = list
           .filter((i) => i && i.type === "activity" && i.Activity)
           .map((i) => i.Activity);

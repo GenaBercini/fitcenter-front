@@ -1,19 +1,13 @@
 import axios from "axios";
 import { API_URL } from "./api";
 
-/*
- * El back pide sesión iniciada (y a veces un rol) para casi todo lo que no sea
- * mirar: agregar al carrito, inscribirse, editar productos, etc.
- * En vez de poner el token a mano en cada pedido, acá se agrega solo el header
- * "Authorization: Bearer <token>" a todo pedido que vaya al back (fetch y axios).
- * El token es el que guarda AuthContext en localStorage al iniciar sesión.
- */
+// Agrega "Authorization: Bearer <token>" a todos los pedidos al back (fetch y axios)
 
 const vaAlBack = (url) => typeof url === "string" && url.startsWith(API_URL);
 const leerToken = () => localStorage.getItem("token");
 
 export const instalarTokenEnPedidos = () => {
-  if (window.__tokenEnPedidos) return; // ya instalado
+  if (window.__tokenEnPedidos) return;
   window.__tokenEnPedidos = true;
 
   // fetch

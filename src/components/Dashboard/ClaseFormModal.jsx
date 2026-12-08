@@ -40,9 +40,7 @@ const formDesde = (clase) => ({
   instructorId: clase?.instructorId ? String(clase.instructorId) : "",
 });
 
-/**
- * Modal para crear (clase = null) o editar una clase desde el dashboard del admin.
- */
+// Modal para crear o editar una clase
 function ClaseFormModal({ isOpen, onClose, clase = null, onSaved }) {
   const editando = !!clase;
   const [form, setForm] = useState(formDesde(clase));
@@ -56,8 +54,7 @@ function ClaseFormModal({ isOpen, onClose, clase = null, onSaved }) {
   const instructores = useUsuariosPorRol("instructor", isOpen);
   const tipos = useTiposDeClase(isOpen);
 
-  // El cartel de éxito se muestra recién cuando el modal terminó de cerrarse
-  // (si se abre durante la animación de cierre, la página queda con aria-hidden)
+  // El cartel de éxito se muestra cuando el modal terminó de cerrarse
   const exito = useRef(null);
 
   // Cada vez que se abre, arranca con los datos de la clase (o vacío)

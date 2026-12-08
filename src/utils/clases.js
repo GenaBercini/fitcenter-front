@@ -26,11 +26,7 @@ export const aMinutos = (hora) => {
 // "08:30:00" -> "08:30" (lo que espera un <input type="time">)
 export const horaCorta = (hora) => (hora ? String(hora).slice(0, 5) : "");
 
-/**
- * Devuelve { campo: "mensaje" } con los errores del formulario de clase.
- * Con pedirInstructor = false no se exige elegir instructor (el instructor
- * que crea la clase desde su perfil ya es el instructor).
- */
+// Errores del formulario de clase; con pedirInstructor = false no se exige instructor
 export const validarClase = (datos, { pedirInstructor = true } = {}) => {
   const { name, description, startTime, endTime, capacity, instructorId } = datos;
   const errores = {};
@@ -69,10 +65,7 @@ export const validarClase = (datos, { pedirInstructor = true } = {}) => {
   return errores;
 };
 
-/**
- * Tipos de clase que ya existen, para sugerirlos mientras se escribe
- * (así no aparecen "CrossFit" y "Crossfit" como si fueran distintos).
- */
+// Tipos de clase que ya existen, para sugerirlos al escribir
 export const useTiposDeClase = (activo = true) => {
   const [tipos, setTipos] = useState([]);
 

@@ -30,7 +30,6 @@ const Categories = () => {
     const [filteredCategories, setFilteredCategories] = useState([]);
     const [searchTerm, setSearchTerm] = useState("");
 
-    //CATEGORIAS
 
     useEffect(() => {
       fetch(`${API_URL}/categories?includeInactive=true`)
@@ -65,7 +64,6 @@ const Categories = () => {
     };
 
 
-    //FILTRO DE BUSQUEDA
     const handleSearch = (e) => {
       const value = e.target.value.toLowerCase();
       setSearchTerm(value);
@@ -124,8 +122,8 @@ const Categories = () => {
                         <img
                         src={
                         category.img instanceof File
-                            ? URL.createObjectURL(category.img)   // si es File, mostrar vista previa
-                            : getImageUrl(category.img) // si es string, usar URL del servidor
+                            ? URL.createObjectURL(category.img)
+                            : getImageUrl(category.img)
                         }
                         alt="Vista previa"
                         style={{ width: "80px", borderRadius: "8px"}}

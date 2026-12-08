@@ -31,7 +31,7 @@ import AdminProducts from "../pages/AdminProducts";
 import AdminInstructors from "../pages/AdminInstructors";
 import AdminProfessors from "../pages/AdminProfessors";
 
-// Vistas Internas del Dashboard (Nuevas importaciones)
+// Vistas internas del Dashboard
 import AdminMemberships from "../pages/AdminMemberships";
 import AdminSchedules from "../pages/AdminSchedules";
 import AdminClasses from "../pages/AdminClasses";

@@ -8,11 +8,7 @@ export const nombreUsuario = (u) =>
 export const listaNoDisponible = (lista) =>
   lista.loading || !!lista.error || lista.data.length === 0;
 
-/* Trae los usuarios de un rol ("professor", "instructor") para un selector.
-    const profesores = useUsuariosPorRol("professor", isOpen);
-  activo: solo pide la lista cuando es true (por ejemplo, al abrir el modal)
-   devuelve { data, loading, error, recargar }
- */
+// Trae los usuarios de un rol para un selector (solo pide la lista si activo es true)
 const useUsuariosPorRol = (rol, activo = true) => {
   const [estado, setEstado] = useState({ data: [], loading: false, error: "" });
 

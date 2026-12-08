@@ -37,7 +37,6 @@ function AddProduct() {
   const [stock, setStock] = useState(1);
   const [disabled, setDisabled] = useState(false);
 
-  // Cargar categorías tolerando distintos formatos de respuesta
   useEffect(() => {
     fetch(`${API_URL}/categories`)
       .then((res) => res.json())

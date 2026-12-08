@@ -19,18 +19,13 @@ function EditProduct({product}) {
        
     }
 
-    //NOMBRE
     const [productName, setName] = useState(product.name);
 
-    //IMAGEN
     const [image, setImage] = useState(product.img);
 
-    //DESCRIPCION
     const [productDescription, setDescription] = useState(product.description);
 
-    //CATEGORÍA
     const [categories, setCategories] = useState([]);
-    //const [loading, setLoading] = useState(true);
 
     function getCategories () {
         fetch(`${API_URL}/categories`)
@@ -39,26 +34,20 @@ function EditProduct({product}) {
         
             setCategories(data.data);
                     
-            //setLoading(false);
         })
         .catch((err) => {
             console.error("Error cargando productos:", err);
-            //setLoading(false);
         });
     }
 
     const [selectedCategory, setSelectedCategory] = useState(0);
 
-    //PRECIO
     const [price, setPrice] = useState(product.price);
 
-    //STOCK
     const [stock, setStock] = useState(product.stock);
 
-    //ACTIVO
     const [activo, setActivo] = useState(0);
 
-    //EDITAR
     function editar () {
     
         if(productName != "" &&
@@ -86,7 +75,6 @@ function EditProduct({product}) {
             .then(res => res.json())
             .then(data => {
                 if(data.success){
-                //modal
                 Swal.fire({ title: "Éxito", text: data.msg, icon: "success" })
                 .then(() => {
                     location.reload();
@@ -123,8 +111,8 @@ function EditProduct({product}) {
                 <img
                 src={
                 image instanceof File
-                    ? URL.createObjectURL(image)   // si es File, mostrar vista previa
-                    : getImageUrl(image) // si es string, usar URL del servidor
+                    ? URL.createObjectURL(image)
+                    : getImageUrl(image)
                 }
                 alt="Vista previa"
                 style={{ width: "100%", borderRadius: "8px", marginBottom: "10px" }}
@@ -177,7 +165,7 @@ function EditProduct({product}) {
             </NumberInput>
 
             <Select placeholder='Seleccionar categoría' mb={4}
-            value={selectedCategory} // controlas el valor
+            value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}>
                 {
                 categories.map((category => (
