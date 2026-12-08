@@ -38,7 +38,6 @@ const Administrators = () => {
           
           setAdmins(data.data);
           setFilteredAdmins(data.data);
-          console.log("DATA", data.data);
         })
         .catch((err) => {
           console.error("Error cargando instructores:", err);

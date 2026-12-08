@@ -39,7 +39,6 @@ const Categories = () => {
           
           setCategories(data.data);
           setFilteredCategories(data.data);
-          console.log("DATA", data.data);
         })
         .catch((err) => {
           console.error("Error cargando categorías:", err);

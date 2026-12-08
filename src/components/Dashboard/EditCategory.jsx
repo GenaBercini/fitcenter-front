@@ -14,8 +14,6 @@ function EditCategory({category}) {
             category.disabled = 0;
         }
         
-        console.log("category" , category);
-        console.log("URL de la imagen:", `${API_URL}/uploads/${category.img}`);
        
     }
 
@@ -31,10 +29,6 @@ function EditCategory({category}) {
 
     //EDITAR
     function editar () {
-        console.log('categoryName', categoryName);
-        console.log('activo', activo);
-        console.log("imagen ant", category.img);
-        console.log('imagen', image);
     
         if(categoryName != "" &&
             (activo == 0 || activo == 1) &&
@@ -52,7 +46,6 @@ function EditCategory({category}) {
             })
             .then(res => res.json())
             .then(data => {
-                console.log("Categoría modificada:", data);
                 if(data.success){
                 //modal
                 Swal.fire({ title: "Éxito", text: data.msg, icon: "success" })

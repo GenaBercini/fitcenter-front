@@ -38,7 +38,6 @@ const Clients = () => {
           
           setClients(data.data);
           setFilteredClients(data.data);
-          console.log("DATA", data.data);
         })
         .catch((err) => {
           console.error("Error cargando instructores:", err);

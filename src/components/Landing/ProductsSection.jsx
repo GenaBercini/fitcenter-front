@@ -41,7 +41,6 @@ export default function ProductsSection() {
   //   p.name?.toLowerCase().includes(searchTerm.toLowerCase()),
   // );
 
-  console.log("PRODUCTS", products);
   return (
     <Container maxW="container.lg" py={10}>
       {products.length === 0 ? (

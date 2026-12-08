@@ -16,8 +16,6 @@ function EditProduct({product}) {
             product.disabled = 0;
         }
         
-        console.log("product" , product);
-        console.log("URL de la imagen:", `${API_URL}/uploads/${product.img}`);
        
     }
 
@@ -40,7 +38,6 @@ function EditProduct({product}) {
         .then((data) => {
         
             setCategories(data.data);
-            console.log("CATEGORIAS EDIT", data.data);
                     
             //setLoading(false);
         })
@@ -63,14 +60,6 @@ function EditProduct({product}) {
 
     //EDITAR
     function editar () {
-        console.log('productName', productName);
-        console.log('productDescription', productDescription);
-        console.log('price', Number(price));
-        console.log('stock', stock);
-        console.log('activo', activo);
-        console.log('selectedCategory', Number(selectedCategory));
-        console.log("imagen ant", product.img);
-        console.log('imagen', image);
     
         if(productName != "" &&
             productDescription != "" &&
@@ -96,7 +85,6 @@ function EditProduct({product}) {
             })
             .then(res => res.json())
             .then(data => {
-                console.log("Producto modificado:", data);
                 if(data.success){
                 //modal
                 Swal.fire({ title: "Éxito", text: data.msg, icon: "success" })

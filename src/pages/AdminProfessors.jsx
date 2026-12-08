@@ -38,7 +38,6 @@ const Professors = () => {
           
           setProfessors(data.data);
           setFilteredProfessors(data.data);
-          console.log("DATA", data.data);
         })
         .catch((err) => {
           console.error("Error cargando profesores:", err);
