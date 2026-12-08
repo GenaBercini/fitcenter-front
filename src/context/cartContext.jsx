@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import axios from "axios";
+import Swal from "sweetalert2";
 import { useAuth } from "./AuthContext";
 import { API_URL } from "../config/api";
 
@@ -39,8 +40,15 @@ export const CartProvider = ({ children }) => {
         productId,
       });
       setCart(data.data);
+      return true;
     } catch (err) {
       console.error("Error al agregar producto:", err);
+      Swal.fire({
+        icon: "warning",
+        title: "No se pudo agregar",
+        text: err.response?.data?.message || "Probá de nuevo en un rato.",
+      });
+      return false;
     }
   };
 
@@ -84,6 +92,11 @@ const removeProductCompletely = async (productId) => {
       return data.data.url;
     } catch (err) {
       console.error("Error al comprar carrito:", err);
+      Swal.fire({
+        icon: "error",
+        title: "No se pudo iniciar el pago",
+        text: err.response?.data?.message || "Probá de nuevo en un rato.",
+      });
     }
   };
 

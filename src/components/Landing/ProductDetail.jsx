@@ -31,7 +31,8 @@ export default function ProductDetail({ isOpen, onClose, product }) {
   const handleAdd = async () => {
     try {
       for (let i = 0; i < quantity; i++) {
-        await addToCart(product.id);
+        const agregado = await addToCart(product.id);
+        if (agregado === false) break; // sin stock: el aviso ya se mostró
       }
       setQuantity(1);
       onClose();
