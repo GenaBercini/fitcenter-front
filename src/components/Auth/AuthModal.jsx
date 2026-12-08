@@ -113,7 +113,7 @@ export default function AuthModal() {
   const avisoAlCerrar = useRef(null);
 
   const { values, errors, handleChange, validateForm, handleResetForm, setErrors } =
-    useFormValidation(FORM_INICIAL);
+    useFormValidation(FORM_INICIAL, { passwordFuerte: !isLogin });
 
   const fotoPropia = typeof values.imagen === "string" && values.imagen.startsWith("data:image/");
 

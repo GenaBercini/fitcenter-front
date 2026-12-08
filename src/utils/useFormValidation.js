@@ -1,6 +1,8 @@
 import { useState } from "react";
 
-export function useFormValidation(initialValues = {}) {
+// opciones.passwordFuerte: si es false (login), la contraseña solo tiene que no estar vacía.
+// Las reglas de 6 caracteres, 2 mayúsculas y un número son para crear la cuenta.
+export function useFormValidation(initialValues = {}, { passwordFuerte = true } = {}) {
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
   // Campos que la persona ya tocó: solo esos muestran error mientras escribe
@@ -32,7 +34,7 @@ export function useFormValidation(initialValues = {}) {
           break;
         case "password":
           if (!value) newErrors.password = "La contraseña es obligatoria";
-          else if (!validatePassword(value))
+          else if (passwordFuerte && !validatePassword(value))
             newErrors.password =
               "Contraseña debe tener 6 caracteres, 2 mayúsculas y un número";
           break;
