@@ -55,7 +55,9 @@ function AddMembership({ onSaved }) {
       let data = {};
       try {
         data = JSON.parse(rawText);
-      } catch {}
+      } catch {
+        // la respuesta no era JSON: se usa data vacío
+      }
 
       if (res.ok || data.success || data.id) {
         Swal.fire({

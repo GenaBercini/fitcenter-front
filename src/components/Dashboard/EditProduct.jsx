@@ -1,5 +1,5 @@
 import { Button, FormControl, FormLabel, Input, Modal, ModalBody, ModalCloseButton, ModalContent, ModalFooter, ModalHeader, ModalOverlay, NumberDecrementStepper, NumberIncrementStepper, NumberInput, NumberInputField, NumberInputStepper, Select, Switch, Text, useDisclosure } from "@chakra-ui/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Swal from "sweetalert2";
 import { getImageUrl } from "../../config/api";
 
@@ -205,7 +205,7 @@ function EditProduct({product}) {
                 <Switch
                 id='activo'
                 isChecked={activo == 0}
-                onChange={(e) => setActivo(activo === 0 ? 1 : 0)}
+                onChange={() => setActivo(activo === 0 ? 1 : 0)}
                 />
             </FormControl>
 

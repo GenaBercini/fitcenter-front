@@ -1,5 +1,5 @@
 import { Button, FormControl, FormLabel, Input, Modal, ModalBody, ModalCloseButton, ModalContent, ModalFooter, ModalHeader, ModalOverlay, NumberDecrementStepper, NumberIncrementStepper, NumberInput, NumberInputField, NumberInputStepper, Select, Switch, Text, useDisclosure } from "@chakra-ui/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Swal from "sweetalert2";
 
 import { API_URL } from "../../config/api";
@@ -9,7 +9,6 @@ function EditCategory({category}) {
     const { isOpen, onOpen, onClose } = useDisclosure()
 
     const handleOpen = () => {
-        getCategories();
         onOpen();
         if(category.disabled == false){
             category.disabled = 0;
@@ -26,25 +25,6 @@ function EditCategory({category}) {
     //IMAGEN
     const [image, setImage] = useState(category.img);
 
-    //CATEGORÍA
-    const [categories, setCategories] = useState([]);
-    //const [loading, setLoading] = useState(true);
-
-    function getCategories () {
-        fetch(`${API_URL}/categories`)
-        .then((res) => res.json())
-        .then((data) => {
-        
-            setCategories(data.data);
-            console.log("CATEGORIAS EDIT", data.data);
-                    
-            //setLoading(false);
-        })
-        .catch((err) => {
-            console.error("Error cargando categoryos:", err);
-            //setLoading(false);
-        });
-    }
 
     //ACTIVO
     const [activo, setActivo] = useState(0);
@@ -132,7 +112,7 @@ function EditCategory({category}) {
                 <Switch
                 id='activo'
                 isChecked={activo == 0}
-                onChange={(e) => setActivo(activo == 0 ? 1 : 0)}
+                onChange={() => setActivo(activo == 0 ? 1 : 0)}
                 />
             </FormControl>
 

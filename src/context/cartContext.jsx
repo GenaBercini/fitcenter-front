@@ -55,7 +55,7 @@ export const CartProvider = ({ children }) => {
 const decreaseQuantity = async (productId) => {
   if (!cart?.id) return;
   try {
-    const { data } = await axios.delete(`${API_URL}/cart/remove/${cart.id}`, {
+    await axios.delete(`${API_URL}/cart/remove/${cart.id}`, {
       data: {
       productId: productId,
       removeAll: false,
@@ -70,8 +70,7 @@ const decreaseQuantity = async (productId) => {
 const removeProductCompletely = async (productId) => {
   if (!cart?.id) return;
   try {
-    console.log("hola")
-    const { data } = await axios.delete(`${API_URL}/cart/remove/${cart.id}`, {
+    await axios.delete(`${API_URL}/cart/remove/${cart.id}`, {
       data: {
       productId: productId,
       removeAll: true,
@@ -125,6 +124,7 @@ const removeProductCompletely = async (productId) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useCart = () => useContext(CartContext);
 
 
