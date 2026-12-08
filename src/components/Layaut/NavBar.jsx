@@ -132,6 +132,7 @@ export default function NavBar() {
                     variant="link"
                     cursor="pointer"
                     ml={1}
+                    aria-label="Avatar del usuario"
                   >
                     <Avatar
                       size="md"
