@@ -123,6 +123,13 @@ export const AuthProvider = ({ children }) => {
     const fetchUser = async () => {
       try {
         const token = localStorage.getItem("token");
+        // Sin token no hay sesión que revisar: así no aparece un 401 en la consola
+        // cada vez que entra alguien sin loguearse
+        if (!token) {
+          localStorage.removeItem("user");
+          setUser(null);
+          return;
+        }
         const headers = {};
         if (token) headers["Authorization"] = `Bearer ${token}`;
 
