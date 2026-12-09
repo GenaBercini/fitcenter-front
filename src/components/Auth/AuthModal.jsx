@@ -27,7 +27,7 @@ import {
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL } from "../../config/api";
 import Swal from "sweetalert2";
 import { useAuth } from "../../context/AuthContext";
 import { FaPhoneAlt } from "react-icons/fa";
@@ -65,9 +65,7 @@ const CAMPOS_DEL_BACK = {
   registration_number: "nroMatricula",
 };
 
-/* ------------------------------------------------------------------ */
-/* Foto de perfil: se achica antes de mandarla                         */
-/* ------------------------------------------------------------------ */
+// La foto de perfil se achica antes de mandarla
 const TIPOS_FOTO = ["image/png", "image/jpeg", "image/webp"];
 const MAX_MB_FOTO = 10; // tamaño máximo del archivo original
 const MAX_LADO_FOTO = 512; // px: suficiente para un avatar y pesa poco
@@ -109,7 +107,6 @@ export default function AuthModal() {
   const toast = useToast();
 
   // Cartel a mostrar cuando el modal termine de cerrarse
-  // (si se abre durante la animación de cierre, la página queda con aria-hidden)
   const avisoAlCerrar = useRef(null);
 
   const { values, errors, handleChange, validateForm, handleResetForm, setErrors } =

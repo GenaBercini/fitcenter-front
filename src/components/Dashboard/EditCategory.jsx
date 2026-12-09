@@ -1,60 +1,30 @@
 import { Button, FormControl, FormLabel, Input, Modal, ModalBody, ModalCloseButton, ModalContent, ModalFooter, ModalHeader, ModalOverlay, NumberDecrementStepper, NumberIncrementStepper, NumberInput, NumberInputField, NumberInputStepper, Select, Switch, Text, useDisclosure } from "@chakra-ui/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Swal from "sweetalert2";
 
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL } from "../../config/api";
 
 function EditCategory({category}) {
 
     const { isOpen, onOpen, onClose } = useDisclosure()
 
     const handleOpen = () => {
-        getCategories();
         onOpen();
         if(category.disabled == false){
             category.disabled = 0;
         }
         
-        console.log("category" , category);
-        console.log("URL de la imagen:", `${API_URL}/uploads/${category.img}`);
        
     }
 
-    //NOMBRE
     const [categoryName, setName] = useState(category.name);
 
-    //IMAGEN
     const [image, setImage] = useState(category.img);
 
-    //CATEGORÍA
-    const [categories, setCategories] = useState([]);
-    //const [loading, setLoading] = useState(true);
 
-    function getCategories () {
-        fetch(`${API_URL}/categories`)
-        .then((res) => res.json())
-        .then((data) => {
-        
-            setCategories(data.data);
-            console.log("CATEGORIAS EDIT", data.data);
-                    
-            //setLoading(false);
-        })
-        .catch((err) => {
-            console.error("Error cargando categoryos:", err);
-            //setLoading(false);
-        });
-    }
-
-    //ACTIVO
     const [activo, setActivo] = useState(0);
 
-    //EDITAR
     function editar () {
-        console.log('categoryName', categoryName);
-        console.log('activo', activo);
-        console.log("imagen ant", category.img);
-        console.log('imagen', image);
     
         if(categoryName != "" &&
             (activo == 0 || activo == 1) &&
@@ -72,9 +42,7 @@ function EditCategory({category}) {
             })
             .then(res => res.json())
             .then(data => {
-                console.log("Categoría modificada:", data);
                 if(data.success){
-                //modal
                 Swal.fire({ title: "Éxito", text: data.msg, icon: "success" })
                 .then(() => {
                     location.reload();
@@ -111,7 +79,7 @@ function EditCategory({category}) {
                 <img
                 src={
                 image instanceof File
-                    ? URL.createObjectURL(image)   // si es File, mostrar vista previa
+                    ? URL.createObjectURL(image)
                     : `${API_URL}/uploads/${image}` // si es string, usar URL del servidor
                 }
                 alt="Vista previa"
@@ -132,7 +100,7 @@ function EditCategory({category}) {
                 <Switch
                 id='activo'
                 isChecked={activo == 0}
-                onChange={(e) => setActivo(activo == 0 ? 1 : 0)}
+                onChange={() => setActivo(activo == 0 ? 1 : 0)}
                 />
             </FormControl>
 

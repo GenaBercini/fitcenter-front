@@ -32,9 +32,6 @@ import useListado from "../utils/useListado";
 import { useAuth } from "../context/AuthContext";
 import { getImageUrl } from "../config/api";
 
-/* ------------------------------------------------------------------ */
-/* Helpers                                                             */
-/* ------------------------------------------------------------------ */
 const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const DIA_MS = 24 * 60 * 60 * 1000;
 const DIAS_AVISO_VENCIMIENTO = 7;
@@ -109,9 +106,6 @@ const fechaDeHoy = () => {
   return f.charAt(0).toUpperCase() + f.slice(1);
 };
 
-/* ------------------------------------------------------------------ */
-/* Piezas de UI                                                        */
-/* ------------------------------------------------------------------ */
 const Card = (props) => (
   <Box bg="white" rounded="xl" borderWidth="1px" borderColor="gray.200" shadow="sm" {...props} />
 );
@@ -235,9 +229,6 @@ const Lista = ({ children }) => (
   </VStack>
 );
 
-/* ------------------------------------------------------------------ */
-/* Página de Inicio del panel                                          */
-/* ------------------------------------------------------------------ */
 const Main = () => {
   const { user } = useAuth() || {};
 

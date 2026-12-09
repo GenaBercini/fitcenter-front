@@ -9,14 +9,7 @@ const normalizar = (json) => {
   return [];
 };
 
-/**
- * Trae un listado del back y expone su estado.
- *   const { data, loading, error, recargar } = useListado("/users");
- *
- * - data:    siempre es un array (vacío si no hay registros)
- * - loading: true mientras se está pidiendo
- * - error:   mensaje si falló la petición, null si salió bien
- */
+// Trae un listado del back: { data, loading, error, recargar }
 const useListado = (path) => {
   const [state, setState] = useState({ data: [], loading: true, error: null });
 

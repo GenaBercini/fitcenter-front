@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import axios from "axios";
+import Swal from "sweetalert2";
 import { useAuth } from "./AuthContext";
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL } from "../config/api";
 
 const CartContext = createContext();
 
@@ -17,9 +18,7 @@ export const CartProvider = ({ children }) => {
     try {
       setLoading(true);
       const { data } = await axios.get(`${API_URL}/cart/${user.id}`);
-      console.log(data);
       if (data?.data) {
-        console.log(data);
         setCart(data.data);
       }
     } catch (err) {
@@ -39,15 +38,22 @@ export const CartProvider = ({ children }) => {
         productId,
       });
       setCart(data.data);
+      return true;
     } catch (err) {
       console.error("Error al agregar producto:", err);
+      Swal.fire({
+        icon: "warning",
+        title: "No se pudo agregar",
+        text: err.response?.data?.message || "Probá de nuevo en un rato.",
+      });
+      return false;
     }
   };
 
 const decreaseQuantity = async (productId) => {
   if (!cart?.id) return;
   try {
-    const { data } = await axios.delete(`${API_URL}/cart/remove/${cart.id}`, {
+    await axios.delete(`${API_URL}/cart/remove/${cart.id}`, {
       data: {
       productId: productId,
       removeAll: false,
@@ -62,8 +68,7 @@ const decreaseQuantity = async (productId) => {
 const removeProductCompletely = async (productId) => {
   if (!cart?.id) return;
   try {
-    console.log("hola")
-    const { data } = await axios.delete(`${API_URL}/cart/remove/${cart.id}`, {
+    await axios.delete(`${API_URL}/cart/remove/${cart.id}`, {
       data: {
       productId: productId,
       removeAll: true,
@@ -84,6 +89,11 @@ const removeProductCompletely = async (productId) => {
       return data.data.url;
     } catch (err) {
       console.error("Error al comprar carrito:", err);
+      Swal.fire({
+        icon: "error",
+        title: "No se pudo iniciar el pago",
+        text: err.response?.data?.message || "Probá de nuevo en un rato.",
+      });
     }
   };
 
@@ -112,6 +122,7 @@ const removeProductCompletely = async (productId) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useCart = () => useContext(CartContext);
 
 

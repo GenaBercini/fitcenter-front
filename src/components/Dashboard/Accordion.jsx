@@ -142,7 +142,7 @@ const items = [
     title: "Productos",
   },
   {
-    value: "profile", // Corregido: redirige exactamente a /dashboard/profile
+    value: "profile",
     icon: <FaUserCircle />,
     title: "Perfil",
   },

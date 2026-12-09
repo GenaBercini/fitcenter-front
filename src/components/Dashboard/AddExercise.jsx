@@ -23,10 +23,7 @@ import Swal from "sweetalert2";
 import { API_URL } from "../../config/api";
 
 
-/* ------------------------------------------------------------------ */
-/* Validaciones: mismas reglas que valida el back                      */
-/* (fitcenter-back/src/controllers/exercise/exercise.controllers.js)   */
-/* ------------------------------------------------------------------ */
+// Mismas reglas que valida el back
 const LIMITES = {
   name: { min: 2, max: 80 },
   typeEx: { min: 2, max: 40 },
@@ -70,11 +67,9 @@ function AddExercise({ onSaved }) {
   const [errorGeneral, setErrorGeneral] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [profesores, setProfesores] = useState({ data: [], loading: false, error: "" });
-  // El cartel de éxito se muestra recién cuando el modal terminó de cerrarse
-  // (si se abre durante la animación de cierre, la página queda con aria-hidden)
+  // El cartel de éxito se muestra cuando el modal terminó de cerrarse
   const mostrarExitoAlCerrar = useRef(false);
 
-  /* --- Profesores para el selector --- */
   const cargarProfesores = useCallback(async () => {
     setProfesores({ data: [], loading: true, error: "" });
     try {
@@ -99,7 +94,6 @@ function AddExercise({ onSaved }) {
     if (isOpen) cargarProfesores();
   }, [isOpen, cargarProfesores]);
 
-  /* --- Estado del formulario --- */
   const errores = validar(form);
   const errorDe = (campo) =>
     erroresServidor[campo] || ((intentoGuardar || tocados[campo]) && errores[campo]) || "";
@@ -124,7 +118,6 @@ function AddExercise({ onSaved }) {
   const sinProfesores =
     !profesores.loading && !profesores.error && profesores.data.length === 0;
 
-  /* --- Guardar --- */
   const guardar = async () => {
     setIntentoGuardar(true);
     if (Object.keys(errores).length) return;

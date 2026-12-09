@@ -10,6 +10,11 @@ vi.mock("../../context/AuthContext", () => ({
   useAuth: vi.fn(),
 }));
 
+// La NavBar también usa el carrito (para el contador): lo mockeamos vacío
+vi.mock("../../context/cartContext", () => ({
+  useCart: () => ({ cart: null }),
+}));
+
 // Mockeamos useNavigate, pero dejamos el resto de react-router-dom real
 // (necesitamos <Link> y <MemoryRouter> funcionando de verdad)
 const mockNavigate = vi.fn();
@@ -79,7 +84,7 @@ describe("NavBar", () => {
     renderNavBar();
 
     expect(screen.queryByText("Acceder")).not.toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /avatar/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /avatar/i })).toBeInTheDocument();
   });
 
   it('cierra sesión y redirige a "/" al hacer click en "Cerrar Sesión"', async () => {
@@ -95,7 +100,7 @@ describe("NavBar", () => {
     renderNavBar();
 
     // Abrimos el menú del avatar
-    fireEvent.click(screen.getByRole("img", { name: /avatar/i }));
+    fireEvent.click(screen.getByRole("button", { name: /avatar/i }));
 
     // El item del menú aparece de forma asincrónica (animación de Chakra)
     const cerrarSesion = await screen.findByText("Cerrar Sesión");

@@ -77,7 +77,7 @@ export default function Activities() {
         try {
           responseData = await res.json();
         } catch {
-          // Si no es json
+          // la respuesta no era JSON
         }
         const errMsg =
           responseData.message || "Error al procesar la inscripción.";
@@ -154,7 +154,7 @@ export default function Activities() {
     }
   };
 
-  // Los filtros salen de los tipos de clase que existen (ya no es una lista fija)
+  // Los filtros salen de los tipos de clase que existen
   const categories = [
     "Todos",
     ...[

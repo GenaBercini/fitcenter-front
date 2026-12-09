@@ -9,13 +9,7 @@ import {
 } from "@chakra-ui/react";
 import { nombreUsuario } from "../../utils/useUsuariosPorRol";
 
-/**
-  Selector obligatorio de un usuario (profesor, instructor)
-  Muestra "cargando", "no hay ninguno" o "error + reintentar" según la lista.
- 
-    <SelectUsuario label="Profesor" rolTexto="profesor" lista={profesores}
-      value={form.professorId} onChange={...} onBlur={...} error={...} />
- */
+// Selector obligatorio de un usuario (profesor, instructor)
 function SelectUsuario({ label, rolTexto, lista, value, onChange, onBlur, error, ...rest }) {
   const vacia = !lista.loading && !lista.error && lista.data.length === 0;
 

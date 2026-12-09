@@ -29,7 +29,6 @@ const Administrators = () => {
     const [filteredAdmins, setFilteredAdmins] = useState([]);
     const [searchTerm, setSearchTerm] = useState("");
 
-    //PROFESORES
 
     useEffect(() => {
       fetch(`${API_URL}/users/role/admin`)
@@ -38,7 +37,6 @@ const Administrators = () => {
           
           setAdmins(data.data);
           setFilteredAdmins(data.data);
-          console.log("DATA", data.data);
         })
         .catch((err) => {
           console.error("Error cargando instructores:", err);
@@ -50,7 +48,6 @@ const Administrators = () => {
     }, []);
 
 
-    //FILTRO DE BUSQUEDA
     const handleSearch = (e) => {
       const value = e.target.value.toLowerCase();
       setSearchTerm(value);

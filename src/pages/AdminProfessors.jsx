@@ -29,7 +29,6 @@ const Professors = () => {
     const [filteredProfessors, setFilteredProfessors] = useState([]);
     const [searchTerm, setSearchTerm] = useState("");
 
-    //PROFESORES
 
     useEffect(() => {
       fetch(`${API_URL}/users/role/professor`)
@@ -38,7 +37,6 @@ const Professors = () => {
           
           setProfessors(data.data);
           setFilteredProfessors(data.data);
-          console.log("DATA", data.data);
         })
         .catch((err) => {
           console.error("Error cargando profesores:", err);
@@ -50,7 +48,6 @@ const Professors = () => {
     }, []);
 
 
-    //FILTRO DE BUSQUEDA
     const handleSearch = (e) => {
       const value = e.target.value.toLowerCase();
       setSearchTerm(value);

@@ -35,7 +35,6 @@ const Products = () => {
           
           setProducts(data.data);
           setFilteredProducts(data.data);
-          console.log("DATA", data.data);
         })
         .catch((err) => {
           console.error("Error cargando productos:", err);
@@ -62,7 +61,6 @@ const Products = () => {
     };
 
 
-    //FILTRO DE BUSQUEDA Y PRECIO
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
 

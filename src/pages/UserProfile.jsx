@@ -42,12 +42,10 @@ const UserProfile = () => {
     }
   }, [authUser]);
 
-  // Manejar cambios en los inputs
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // Guardar los cambios
   const handleSave = async () => {
     try {
       const token = localStorage.getItem("token");
@@ -94,7 +92,6 @@ const UserProfile = () => {
     }
   };
 
-  // Cancelar edición y restaurar datos iniciales
   const handleCancel = () => {
     setFormData(user);
     setIsEditing(false);

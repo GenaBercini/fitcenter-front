@@ -12,11 +12,7 @@ const RUTA_POR_ROL = {
   client: "/home",
 };
 
-/**
- * Lee lo que deja Supabase en la URL al volver de Google o de un link del mail:
- *  - éxito: #access_token=...  (con &type=signup o &type=magiclink si viene del mail)
- *  - error: #error=...&error_code=...&error_description=...  (a veces en ?error=...)
- */
+// Lee lo que deja Supabase en la URL al volver de Google o del link del mail
 const leerRetornoDeSupabase = () => {
   const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
   const query = new URLSearchParams(window.location.search);
@@ -65,10 +61,7 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  /**
-   * Inicia sesión con el token que devuelve Supabase (Google o link del mail).
-   * El back busca al usuario y, si entra con Google por primera vez, lo crea como cliente.
-   */
+  // Inicia sesión con el token de Supabase (Google o link del mail)
   const loginConToken = async (token) => {
     const res = await fetch(`${API_URL}/users/auth/google/save`, {
       method: "POST",
@@ -123,6 +116,12 @@ export const AuthProvider = ({ children }) => {
     const fetchUser = async () => {
       try {
         const token = localStorage.getItem("token");
+        // Sin token no hay sesión que revisar
+        if (!token) {
+          localStorage.removeItem("user");
+          setUser(null);
+          return;
+        }
         const headers = {};
         if (token) headers["Authorization"] = `Bearer ${token}`;
 
@@ -155,8 +154,7 @@ export const AuthProvider = ({ children }) => {
       }
     };
 
-    // Si venimos de Google o del mail, primero se procesa eso (y no se revisa la sesión
-    // vieja en paralelo, que podía borrar la sesión recién iniciada)
+    // Si venimos de Google o del mail, primero se procesa eso
     const retorno = leerRetornoDeSupabase();
     if (retorno) {
       window.history.replaceState(null, "", window.location.pathname);
@@ -203,10 +201,7 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  /**
-   * Registra la cuenta. NO inicia sesión: primero hay que confirmar el email
-   * con el link que manda el back. Devuelve { msg, data, warnings }.
-   */
+  // Registra la cuenta; no inicia sesión hasta que se confirme el email
   const signUp = async (userData) => {
     setLoading(true);
     try {

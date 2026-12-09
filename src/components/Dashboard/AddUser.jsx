@@ -15,7 +15,7 @@ import {
 } from "@chakra-ui/react";
 import Swal from "sweetalert2";
 
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL } from "../../config/api";
 const DEFAULT_IMAGE =
   "https://cgkwvxeecaiaejwsuurm.supabase.co/storage/v1/object/public/user-images/public/4b194a8e-e783-4d30-8da4-3719363e89a8.png";
 

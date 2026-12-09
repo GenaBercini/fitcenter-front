@@ -23,7 +23,7 @@ import {
 } from "@chakra-ui/react";
 import Swal from "sweetalert2";
 
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL } from "../../config/api";
 
 function AddProduct() {
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -37,7 +37,6 @@ function AddProduct() {
   const [stock, setStock] = useState(1);
   const [disabled, setDisabled] = useState(false);
 
-  // Cargar categorías tolerando distintos formatos de respuesta
   useEffect(() => {
     fetch(`${API_URL}/categories`)
       .then((res) => res.json())

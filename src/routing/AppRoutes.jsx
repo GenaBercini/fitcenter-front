@@ -31,7 +31,7 @@ import AdminProducts from "../pages/AdminProducts";
 import AdminInstructors from "../pages/AdminInstructors";
 import AdminProfessors from "../pages/AdminProfessors";
 
-// Vistas Internas del Dashboard (Nuevas importaciones)
+// Vistas internas del Dashboard
 import AdminMemberships from "../pages/AdminMemberships";
 import AdminSchedules from "../pages/AdminSchedules";
 import AdminClasses from "../pages/AdminClasses";
@@ -60,9 +60,13 @@ const AppRoutes = () => (
       <Route path="/routine" element={<Routines />} />
     </Route>
 
-    {/* PERFILES PRIVADOS */}
-    <Route path="/instructor" element={<InstructorProfile />} />
-    <Route path="/professor" element={<ProfessorProfile />} />
+    {/* PERFILES PRIVADOS (cada uno solo para su rol) */}
+    <Route element={<ProtectedRoute roles={["instructor"]} />}>
+      <Route path="/instructor" element={<InstructorProfile />} />
+    </Route>
+    <Route element={<ProtectedRoute roles={["professor"]} />}>
+      <Route path="/professor" element={<ProfessorProfile />} />
+    </Route>
 
     {/* PASARELA DE PAGO */}
     <Route path="/checkout/success" element={<CheckoutSuccess />} />
@@ -70,8 +74,8 @@ const AppRoutes = () => (
     <Route path="/membership/success" element={<CheckoutSuccess />} />
     <Route path="/membership/cancel" element={<CheckoutCancel />} />
 
-    {/* PANEL DE ADMINISTRACIÓN (también necesita sesión iniciada) */}
-    <Route element={<ProtectedRoute />}>
+    {/* PANEL DE ADMINISTRACIÓN (solo admin) */}
+    <Route element={<ProtectedRoute roles={["admin"]} />}>
       <Route path="/dashboard/*" element={<Dashboard />}>
         <Route path="main" element={<Main />} />
         <Route path="memberships" element={<AdminMemberships />} />

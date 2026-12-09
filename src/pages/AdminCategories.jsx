@@ -22,7 +22,7 @@ import { useEffect, useState } from "react";
 import { SearchIcon } from "@chakra-ui/icons";
 import AddCategory from "../components/Dashboard/AddCategory";
 import EditCategory from "../components/Dashboard/EditCategory";
-import { API_URL } from "../config/api";
+import { API_URL, getImageUrl } from "../config/api";
 
 const Categories = () => {
 
@@ -30,16 +30,14 @@ const Categories = () => {
     const [filteredCategories, setFilteredCategories] = useState([]);
     const [searchTerm, setSearchTerm] = useState("");
 
-    //CATEGORIAS
 
     useEffect(() => {
-      fetch("http://localhost:3000/categories?includeInactive=true")
+      fetch(`${API_URL}/categories?includeInactive=true`)
         .then((res) => res.json())
         .then((data) => {
           
           setCategories(data.data);
           setFilteredCategories(data.data);
-          console.log("DATA", data.data);
         })
         .catch((err) => {
           console.error("Error cargando categorías:", err);
@@ -51,7 +49,7 @@ const Categories = () => {
     }, []);
 
     const toggleCategory = async (category) => {
-      const res = await fetch(`http://localhost:3000/categories/${category.id}`, {
+      const res = await fetch(`${API_URL}/categories/${category.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ disabled: !category.disabled }),
@@ -66,7 +64,6 @@ const Categories = () => {
     };
 
 
-    //FILTRO DE BUSQUEDA
     const handleSearch = (e) => {
       const value = e.target.value.toLowerCase();
       setSearchTerm(value);
@@ -125,8 +122,8 @@ const Categories = () => {
                         <img
                         src={
                         category.img instanceof File
-                            ? URL.createObjectURL(category.img)   // si es File, mostrar vista previa
-                            : "http://localhost:3000/uploads/" + category.img // si es string, usar URL del servidor
+                            ? URL.createObjectURL(category.img)
+                            : getImageUrl(category.img)
                         }
                         alt="Vista previa"
                         style={{ width: "80px", borderRadius: "8px"}}

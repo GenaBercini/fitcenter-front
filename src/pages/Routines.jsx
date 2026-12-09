@@ -147,7 +147,6 @@ function Routines() {
 
   if (loading) return <Text p={6}>Cargando rutinas...</Text>;
 
-  // Filtrado seguro con fallback por si routines fuese nulo
   const filteredRoutines = (routines || []).filter((r) => {
     const typeMatch = r.typeRoutine
       ?.toLowerCase()

@@ -62,7 +62,7 @@ function AddSchedule({ onSaved }) {
       try {
         data = JSON.parse(rawText);
       } catch {
-        // Fallback
+        // la respuesta no era JSON
       }
 
       if (res.ok || data.success) {

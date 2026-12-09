@@ -33,7 +33,6 @@ function AddMembership({ onSaved }) {
 
     const valorPrecio = parseFloat(price) || 0;
 
-    // Se envían todas las alternativas de nombre para empatar la desestructuración del controlador
     const payload = {
       type: type,
       monthly_price: valorPrecio,
@@ -55,7 +54,9 @@ function AddMembership({ onSaved }) {
       let data = {};
       try {
         data = JSON.parse(rawText);
-      } catch {}
+      } catch {
+        // la respuesta no era JSON: se usa data vacío
+      }
 
       if (res.ok || data.success || data.id) {
         Swal.fire({

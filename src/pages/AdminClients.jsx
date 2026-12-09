@@ -29,7 +29,6 @@ const Clients = () => {
     const [filteredClients, setFilteredClients] = useState([]);
     const [searchTerm, setSearchTerm] = useState("");
 
-    //PROFESORES
 
     useEffect(() => {
       fetch(`${API_URL}/users/role/client`)
@@ -38,7 +37,6 @@ const Clients = () => {
           
           setClients(data.data);
           setFilteredClients(data.data);
-          console.log("DATA", data.data);
         })
         .catch((err) => {
           console.error("Error cargando instructores:", err);
@@ -50,7 +48,6 @@ const Clients = () => {
     }, []);
 
 
-    //FILTRO DE BUSQUEDA
     const handleSearch = (e) => {
       const value = e.target.value.toLowerCase();
       setSearchTerm(value);

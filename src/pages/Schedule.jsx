@@ -167,7 +167,7 @@ function Schedule() {
       const updatedRes = await fetch(`${API_URL}/schedule`);
       const updatedData = await updatedRes.json();
       setSchedules(Array.isArray(updatedData) ? updatedData : []);
-    } catch (err) {
+    } catch {
       showFeedback("error", "Error al inscribirse al turno");
     }
   };
@@ -196,7 +196,7 @@ function Schedule() {
       const updatedRes = await fetch(`${API_URL}/schedule`);
       const updatedData = await updatedRes.json();
       setSchedules(Array.isArray(updatedData) ? updatedData : []);
-    } catch (err) {
+    } catch {
       showFeedback("error", "Error al cancelar el turno");
     }
   };

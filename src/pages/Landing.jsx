@@ -29,8 +29,6 @@ export default function Landing() {
       ?.scrollIntoView({ behavior: "smooth" });
   };
 
-  // La vuelta de Google (y del link del mail) ahora se procesa en AuthContext,
-  // así funciona sin importar en qué página termine la redirección.
 
   return (
     <Box p={4}>

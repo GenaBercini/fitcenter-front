@@ -28,11 +28,7 @@ import { useAuth } from "../context/AuthContext";
 import Swal from "sweetalert2";
 import { API_URL } from "../config/api";
 
-/* ------------------------------------------------------------------ */
-/* Alertas (SweetAlert, igual que en el dashboard del admin)           */
-/* ------------------------------------------------------------------ */
-// Los modales de Chakra usan z-index 1400; sin esto, un cartel de error
-// que aparece con el modal abierto quedaría tapado.
+// Las alertas van arriba de los modales de Chakra (z-index 1400)
 const alerta = (opciones) =>
   Swal.fire({
     ...opciones,
@@ -101,9 +97,7 @@ export default function ProfessorProfile() {
     onClose: onCloseRoutine,
   } = useDisclosure();
 
-  // Acción a ejecutar recién cuando un modal terminó de cerrarse (onCloseComplete).
-  // Si el cartel se abre mientras el modal todavía se está cerrando, al cerrarlo
-  // la página queda marcada como oculta (aria-hidden) para los lectores de pantalla.
+  // Acción a ejecutar cuando un modal terminó de cerrarse
   const alCerrarModal = useRef(null);
   const ejecutarAlCerrarModal = () => {
     const accion = alCerrarModal.current;
