@@ -6,6 +6,7 @@ import {
   Button,
   FormControl,
   FormErrorMessage,
+  FormHelperText,
   FormLabel,
   Input,
   Modal,
@@ -20,30 +21,9 @@ import {
 } from "@chakra-ui/react";
 import Swal from "sweetalert2";
 import { API_URL } from "../../config/api";
+import { AYUDA, limpiar, validarUsuario } from "../../utils/reglasUsuario";
 
-const REGLAS = {
-  nombre: /^[\p{L}' -]{2,50}$/u,
-  telefono: /^[0-9]{7,15}$/,
-  matricula: /^[A-Za-z0-9-]{2,30}$/,
-};
-
-const limpiar = (valor) => String(valor ?? "").trim().replace(/\s+/g, " ");
-
-const validar = (form, pideMatricula) => {
-  const errores = {};
-  if (!REGLAS.nombre.test(limpiar(form.first_name)))
-    errores.first_name = "El nombre solo puede tener letras (2 a 50)";
-  if (!REGLAS.nombre.test(limpiar(form.last_name)))
-    errores.last_name = "El apellido solo puede tener letras (2 a 50)";
-  if (form.phone && !REGLAS.telefono.test(limpiar(form.phone).replace(/[\s-]/g, "")))
-    errores.phone = "El celular solo puede tener números (7 a 15)";
-  const direccion = limpiar(form.address);
-  if (direccion && (direccion.length < 5 || direccion.length > 120))
-    errores.address = "La dirección debe tener entre 5 y 120 caracteres";
-  if (pideMatricula && !REGLAS.matricula.test(limpiar(form.registration_number)))
-    errores.registration_number = "La matrícula es obligatoria (letras, números o guiones)";
-  return errores;
-};
+const validar = (form, pideMatricula) => validarUsuario(form, { pideMatricula });
 
 const desdeUsuario = (u) => ({
   first_name: u.first_name || "",
@@ -93,8 +73,8 @@ function EditUser({ user, onSaved }) {
         body: JSON.stringify({
           first_name: limpiar(form.first_name),
           last_name: limpiar(form.last_name),
-          phone: limpiar(form.phone).replace(/[\s-]/g, "") || undefined,
-          address: limpiar(form.address) || undefined,
+          phone: limpiar(form.phone).replace(/[\s-]/g, "") || null,
+          address: limpiar(form.address) || null,
           ...(pideMatricula && { registration_number: limpiar(form.registration_number) }),
         }),
       });
@@ -118,7 +98,11 @@ function EditUser({ user, onSaved }) {
     <FormControl isInvalid={!!errorDe(nombre)} isRequired={props.isRequired}>
       <FormLabel fontSize="sm">{etiqueta}</FormLabel>
       <Input value={form[nombre]} onChange={cambiar(nombre)} {...props} />
-      <FormErrorMessage>{errorDe(nombre)}</FormErrorMessage>
+      {errorDe(nombre) ? (
+        <FormErrorMessage>{errorDe(nombre)}</FormErrorMessage>
+      ) : (
+        <FormHelperText fontSize="xs">{AYUDA[nombre]}</FormHelperText>
+      )}
     </FormControl>
   );
 

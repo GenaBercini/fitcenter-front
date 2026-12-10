@@ -23,6 +23,7 @@ import { SearchIcon } from "@chakra-ui/icons";
 import AddUser from "../components/Dashboard/AddUser";
 import EditUser from "../components/Dashboard/EditUser";
 import AprobarUsuario from "../components/Dashboard/AprobarUsuario";
+import EstadoUsuario from "../components/Dashboard/EstadoUsuario";
 
 const Instructors = () => {
   const [instructors, setInstructors] = useState([]);
@@ -107,6 +108,7 @@ const Instructors = () => {
               <Th>Dirección</Th>
               <Th>Matrícula</Th>
               <Th>Desde</Th>
+              <Th>Estado</Th>
               <Th>Editar</Th>
             </Tr>
           </Thead>
@@ -127,6 +129,9 @@ const Instructors = () => {
                       : "No se informa"}
                   </Td>
                   <Td>
+                    <EstadoUsuario user={instructor} onSaved={actualizar} />
+                  </Td>
+                  <Td>
                     <HStack spacing={3}>
                       <EditUser user={instructor} onSaved={actualizar} />
                       <AprobarUsuario user={instructor} onSaved={actualizar} />
@@ -136,7 +141,7 @@ const Instructors = () => {
               ))
             ) : (
               <Tr>
-                <Td colSpan={8} textAlign="center" py={5}>
+                <Td colSpan={9} textAlign="center" py={5}>
                   No se encontraron instructores
                 </Td>
               </Tr>

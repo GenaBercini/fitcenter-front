@@ -7,7 +7,7 @@ import { useCart } from "../context/cartContext";
 import { API_URL } from "../config/api";
 
 export default function CheckoutSuccess() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const esMembresia = pathname.startsWith("/membership");
   const { user, updateUser } = useAuth();
   const { fetchActiveCart } = useCart();
@@ -18,8 +18,21 @@ export default function CheckoutSuccess() {
       fetchActiveCart();
       return;
     }
+    const sessionId = new URLSearchParams(search).get("session_id");
     const actualizarUsuario = async () => {
       try {
+        if (sessionId) {
+          const confirmado = await fetch(`${API_URL}/users/membership/confirm`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ sessionId }),
+          });
+          if (confirmado.ok) {
+            const data = await confirmado.json();
+            if (data?.data) return updateUser(data.data);
+          }
+        }
         const res = await fetch(`${API_URL}/users/session`, { credentials: "include" });
         if (!res.ok) return;
         const data = await res.json();
@@ -32,7 +45,7 @@ export default function CheckoutSuccess() {
     const reintento = setTimeout(actualizarUsuario, 4000);
     return () => clearTimeout(reintento);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [esMembresia, user?.id]);
+  }, [esMembresia, user?.id, search]);
 
   return esMembresia ? (
     <ResultadoPago

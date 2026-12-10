@@ -79,7 +79,7 @@ function AddExercise({ onSaved, exercise }) {
       if (!res.ok) throw new Error();
       const json = await res.json();
       const lista = (Array.isArray(json) ? json : json.data || [])
-        .filter((p) => !p.banned)
+        .filter((p) => !p.banned && !p.disabled)
         .sort((a, b) => nombreProfesor(a).localeCompare(nombreProfesor(b)));
       setProfesores({ data: lista, loading: false, error: "" });
     } catch {

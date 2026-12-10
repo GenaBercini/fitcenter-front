@@ -23,7 +23,7 @@ const useUsuariosPorRol = (rol, activo = true) => {
 
       const json = await res.json();
       const lista = (Array.isArray(json) ? json : json.data || [])
-        .filter((u) => !u.banned)
+        .filter((u) => !u.banned && !u.disabled)
         .sort((a, b) => nombreUsuario(a).localeCompare(nombreUsuario(b)));
       setEstado({ data: lista, loading: false, error: "" });
     } catch {

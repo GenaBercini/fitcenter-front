@@ -24,6 +24,7 @@ import { SearchIcon } from "@chakra-ui/icons";
 import AddUser from "../components/Dashboard/AddUser";
 import EditUser from "../components/Dashboard/EditUser";
 import AprobarUsuario from "../components/Dashboard/AprobarUsuario";
+import EstadoUsuario from "../components/Dashboard/EstadoUsuario";
 
 const Professors = () => {
 
@@ -107,6 +108,7 @@ const Professors = () => {
               <Th>Dirección</Th>
               <Th>Matrícula</Th>
               <Th>Desde</Th>
+              <Th>Estado</Th>
               <Th>Editar</Th>
             </Tr>
           </Thead>
@@ -123,6 +125,7 @@ const Professors = () => {
                     <Td>{professor.address}</Td>
                     <Td>{professor.registration_number}</Td>
                     <Td>{ professor.createdAt ? new Date(professor.createdAt).toLocaleDateString() : "No se informa"}</Td>
+                    <Td><EstadoUsuario user={professor} onSaved={actualizar} /></Td>
                     <Td><HStack spacing={3}>
                       <EditUser user={professor} onSaved={actualizar} />
                       <AprobarUsuario user={professor} onSaved={actualizar} />
@@ -131,7 +134,7 @@ const Professors = () => {
                 ))
               ) : (
                 <Tr>
-                  <Td colSpan="6" textAlign="center" py={5}>
+                  <Td colSpan={9} textAlign="center" py={5}>
                     No se encontraron profesores
                   </Td>
                 </Tr>

@@ -383,14 +383,16 @@ export default function AuthModal() {
                         <HStack align="flex-start">
                           <ValidatedInput
                             field="direccion"
-                            placeholder="Dirección"
+                            placeholder="Dirección (opcional)"
+                            opcional
                             errors={errors}
                             values={values}
                             handleChange={handleChange}
                           />
                           <ValidatedInput
                             field="celular"
-                            placeholder="Celular"
+                            placeholder="Celular (opcional)"
+                            opcional
                             inputProps={{
                               InputRightElement: <FaPhoneAlt />,
                             }}
@@ -412,6 +414,7 @@ export default function AuthModal() {
                           errors={errors}
                           values={values}
                           handleChange={handleChange}
+                          ayuda="Mínimo 6 caracteres, con 2 mayúsculas y 1 número."
                         />
                         <PasswordInput
                           field="confirmPassword"

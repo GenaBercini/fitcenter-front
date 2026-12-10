@@ -48,13 +48,11 @@ export function useFormValidation(initialValues = {}) {
           break;
         }
         case "celular":
-          if (!value || !String(value).trim()) newErrors.celular = "El celular es obligatorio";
-          else if (!validatePhone(value))
+          if (value && String(value).trim() && !validatePhone(value))
             newErrors.celular = "El celular solo puede tener números (7 a 15)";
           break;
         case "direccion":
-          if (!value || !String(value).trim()) newErrors.direccion = "La dirección es obligatoria";
-          else if (!validateAddress(value))
+          if (value && String(value).trim() && !validateAddress(value))
             newErrors.direccion = "La dirección debe tener entre 5 y 120 caracteres";
           break;
         case "imagen":

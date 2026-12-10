@@ -1,9 +1,17 @@
 import { useState } from "react";
 import {
+  Alert,
+  AlertDescription,
+  AlertIcon,
   Button,
   FormControl,
+  FormErrorMessage,
+  FormHelperText,
   FormLabel,
+  IconButton,
   Input,
+  InputGroup,
+  InputRightElement,
   Modal,
   ModalBody,
   ModalCloseButton,
@@ -13,139 +21,154 @@ import {
   ModalOverlay,
   useDisclosure,
 } from "@chakra-ui/react";
+import { FaRegEye, FaRegEyeSlash } from "react-icons/fa";
 import Swal from "sweetalert2";
 
 import { API_URL } from "../../config/api";
-const DEFAULT_IMAGE =
-  "https://cgkwvxeecaiaejwsuurm.supabase.co/storage/v1/object/public/user-images/public/4b194a8e-e783-4d30-8da4-3719363e89a8.png";
+import { AYUDA, limpiar, soloNumeros, validarUsuario } from "../../utils/reglasUsuario";
+
+const VACIO = {
+  first_name: "",
+  last_name: "",
+  address: "",
+  phone: "",
+  email: "",
+  password: "",
+  registration_number: "",
+};
 
 export default function AddUser({ role, label, onSaved }) {
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const [form, setForm] = useState({
-    first_name: "",
-    last_name: "",
-    address: "",
-    phone: "",
-    email: "",
-    password: "",
-    registration_number: "",
-  });
+  const [form, setForm] = useState(VACIO);
+  const [verPassword, setVerPassword] = useState(false);
+  const [intentoGuardar, setIntentoGuardar] = useState(false);
+  const [erroresServidor, setErroresServidor] = useState({});
+  const [errorGeneral, setErrorGeneral] = useState("");
+  const [guardando, setGuardando] = useState(false);
+
+  const pideMatricula = role === "professor" || role === "instructor";
+  const errores = validarUsuario(form, { pideMatricula, conCuenta: true });
+  const errorDe = (campo) => erroresServidor[campo] || (intentoGuardar && errores[campo]) || "";
+
+  const abrir = () => {
+    setForm(VACIO);
+    setVerPassword(false);
+    setIntentoGuardar(false);
+    setErroresServidor({});
+    setErrorGeneral("");
+    onOpen();
+  };
 
   const updateField = (event) => {
-    setForm((current) => ({
-      ...current,
-      [event.target.name]: event.target.value,
-    }));
+    const { name, value } = event.target;
+    setForm((current) => ({ ...current, [name]: value }));
+    setErroresServidor((prev) => ({ ...prev, [name]: undefined }));
+    setErrorGeneral("");
   };
 
   const save = async () => {
-    const requiresRegistration =
-      role === "professor" || role === "instructor";
-    if (
-      !form.first_name.trim() ||
-      !form.last_name.trim() ||
-      !form.email.trim() ||
-      !form.password ||
-      (requiresRegistration && !form.registration_number.trim())
-    ) {
-      Swal.fire({
-        title: "Faltan datos",
-        text: "Completá todos los campos obligatorios.",
-        icon: "error",
-      });
-      return;
-    }
+    setIntentoGuardar(true);
+    if (Object.keys(errores).length) return;
 
+    setGuardando(true);
     try {
       const response = await fetch(`${API_URL}/users/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          ...form,
+          first_name: limpiar(form.first_name),
+          last_name: limpiar(form.last_name),
+          address: limpiar(form.address),
+          phone: soloNumeros(form.phone),
+          email: limpiar(form.email).toLowerCase(),
+          password: form.password,
+          registration_number: limpiar(form.registration_number),
           role,
-          image: DEFAULT_IMAGE,
         }),
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(data.message || data.msg || "No se pudo crear el usuario");
+        if (data.errors) setErroresServidor(data.errors);
+        setErrorGeneral(data.message || data.msg || "No se pudo crear el usuario");
+        return;
       }
 
-      Swal.fire({
-        title: "Éxito",
-        text: `${label} creado correctamente`,
-        icon: "success",
-      });
-      setForm({
-        first_name: "",
-        last_name: "",
-        address: "",
-        phone: "",
-        email: "",
-        password: "",
-        registration_number: "",
-      });
       onClose();
+      Swal.fire({ title: "Éxito", text: `${label} creado correctamente`, icon: "success" });
       onSaved?.();
-    } catch (error) {
-      Swal.fire({ title: "Error", text: error.message, icon: "error" });
+    } catch {
+      setErrorGeneral("No se pudo conectar con el servidor");
+    } finally {
+      setGuardando(false);
     }
   };
 
-  const requiresRegistration = role === "professor" || role === "instructor";
+  const ayudaOError = (nombre) =>
+    errorDe(nombre) ? (
+      <FormErrorMessage>{errorDe(nombre)}</FormErrorMessage>
+    ) : (
+      <FormHelperText fontSize="xs">{AYUDA[nombre]}</FormHelperText>
+    );
+
+  const campo = (nombre, etiqueta, props = {}) => (
+    <FormControl mb={3} isRequired={props.isRequired} isInvalid={!!errorDe(nombre)}>
+      <FormLabel>{etiqueta}</FormLabel>
+      <Input name={nombre} value={form[nombre]} onChange={updateField} {...props} />
+      {ayudaOError(nombre)}
+    </FormControl>
+  );
 
   return (
     <>
-      <Button colorScheme="blue" onClick={onOpen}>
+      <Button colorScheme="blue" onClick={abrir}>
         {label}
       </Button>
-      <Modal isOpen={isOpen} onClose={onClose} isCentered>
+      <Modal isOpen={isOpen} onClose={onClose} isCentered scrollBehavior="inside">
         <ModalOverlay />
         <ModalContent>
           <ModalHeader>{label}</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
-            <FormControl mb={3} isRequired>
-              <FormLabel>Nombre</FormLabel>
-              <Input name="first_name" value={form.first_name} onChange={updateField} />
-            </FormControl>
-            <FormControl mb={3} isRequired>
-              <FormLabel>Apellido</FormLabel>
-              <Input name="last_name" value={form.last_name} onChange={updateField} />
-            </FormControl>
-            <FormControl mb={3}>
-              <FormLabel>Dirección</FormLabel>
-              <Input name="address" value={form.address} onChange={updateField} />
-            </FormControl>
-            <FormControl mb={3}>
-              <FormLabel>Teléfono</FormLabel>
-              <Input name="phone" value={form.phone} onChange={updateField} />
-            </FormControl>
-            <FormControl mb={3} isRequired>
-              <FormLabel>Email</FormLabel>
-              <Input name="email" type="email" value={form.email} onChange={updateField} />
-            </FormControl>
-            <FormControl mb={3} isRequired>
+            {errorGeneral && (
+              <Alert status="error" rounded="md" mb={4} fontSize="sm">
+                <AlertIcon />
+                <AlertDescription>{errorGeneral}</AlertDescription>
+              </Alert>
+            )}
+            {campo("first_name", "Nombre", { isRequired: true })}
+            {campo("last_name", "Apellido", { isRequired: true })}
+            {campo("address", "Dirección")}
+            {campo("phone", "Teléfono", { inputMode: "numeric" })}
+            {campo("email", "Email", { isRequired: true, type: "email" })}
+            <FormControl mb={3} isRequired isInvalid={!!errorDe("password")}>
               <FormLabel>Contraseña</FormLabel>
-              <Input name="password" type="password" value={form.password} onChange={updateField} />
-            </FormControl>
-            {requiresRegistration && (
-              <FormControl isRequired>
-                <FormLabel>Número de registro</FormLabel>
+              <InputGroup>
                 <Input
-                  name="registration_number"
-                  value={form.registration_number}
+                  name="password"
+                  type={verPassword ? "text" : "password"}
+                  value={form.password}
                   onChange={updateField}
                 />
-              </FormControl>
-            )}
+                <InputRightElement>
+                  <IconButton
+                    size="sm"
+                    variant="ghost"
+                    aria-label={verPassword ? "Ocultar contraseña" : "Ver contraseña"}
+                    icon={verPassword ? <FaRegEyeSlash /> : <FaRegEye />}
+                    onClick={() => setVerPassword((v) => !v)}
+                  />
+                </InputRightElement>
+              </InputGroup>
+              {ayudaOError("password")}
+            </FormControl>
+            {pideMatricula && campo("registration_number", "Número de matrícula", { isRequired: true })}
           </ModalBody>
           <ModalFooter>
             <Button variant="ghost" mr={3} onClick={onClose}>
               Cerrar
             </Button>
-            <Button colorScheme="blue" onClick={save}>
+            <Button colorScheme="blue" onClick={save} isLoading={guardando} loadingText="Guardando">
               Guardar
             </Button>
           </ModalFooter>

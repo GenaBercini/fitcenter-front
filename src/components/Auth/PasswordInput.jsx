@@ -5,6 +5,7 @@ import {
   InputRightElement,
   Button,
   FormErrorMessage,
+  FormHelperText,
   Text,
   HStack,
 } from "@chakra-ui/react";
@@ -17,6 +18,7 @@ const PasswordInput = ({
   handleChange,
   values,
   placeholder = "Contraseña",
+  ayuda,
 }) => {
   const [show, setShow] = useState(false);
   return (
@@ -39,7 +41,11 @@ const PasswordInput = ({
             *
           </Text>
       </HStack>
-      <FormErrorMessage>{errors[field]}</FormErrorMessage>
+      {errors[field] ? (
+        <FormErrorMessage>{errors[field]}</FormErrorMessage>
+      ) : (
+        ayuda && <FormHelperText fontSize="xs">{ayuda}</FormHelperText>
+      )}
     </FormControl>
   );
 };
