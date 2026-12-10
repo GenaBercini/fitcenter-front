@@ -16,12 +16,16 @@ import {
   InputGroup,
   InputLeftElement,
   Input,
+  VStack,
 } from "@chakra-ui/react"
 import Swal from "sweetalert2";
 import { useEffect, useState } from "react";
 import { SearchIcon } from "@chakra-ui/icons";
 import AddUser from "../components/Dashboard/AddUser";
 import EditUser from "../components/Dashboard/EditUser";
+import EstadoUsuario from "../components/Dashboard/EstadoUsuario";
+import BajaMembresia from "../components/Dashboard/BajaMembresia";
+import { membresiaActiva } from "../utils/membresia";
 
 const Clients = () => {
 
@@ -104,6 +108,7 @@ const Clients = () => {
               <Th>Dirección</Th>
               <Th>Membresía</Th>
               <Th>Vto. membresía</Th>
+              <Th>Estado</Th>
               <Th>Editar</Th>
             </Tr>
           </Thead>
@@ -118,14 +123,20 @@ const Clients = () => {
                     <Td>{client.phone}</Td>
                     <Td>{client.email}</Td>
                     <Td>{client.address}</Td>
-                    <Td>{client.membershipType}</Td>
-                    <Td>{ client.membershipEndDate ? new Date(client.membershipEndDate).toLocaleDateString() : "No se informa"}</Td>
+                    <Td>
+                      <VStack align="start" spacing={1}>
+                        <span>{membresiaActiva(client) ? client.membershipType : "Sin membresía"}</span>
+                        <BajaMembresia user={client} onSaved={actualizar} />
+                      </VStack>
+                    </Td>
+                    <Td>{membresiaActiva(client) ? new Date(client.membershipEndDate).toLocaleDateString() : "-"}</Td>
+                    <Td><EstadoUsuario user={client} onSaved={actualizar} /></Td>
                     <Td><EditUser user={client} onSaved={actualizar} /></Td>
                   </Tr>
                 ))
               ) : (
                 <Tr>
-                  <Td colSpan="6" textAlign="center" py={5}>
+                  <Td colSpan={9} textAlign="center" py={5}>
                     No se encontraron clientes
                   </Td>
                 </Tr>
