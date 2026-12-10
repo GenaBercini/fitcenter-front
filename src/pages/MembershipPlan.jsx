@@ -48,7 +48,8 @@ const estadoDelPlan = (user, plan) => {
   if (user.membershipType !== plan) {
     return { texto: `Tenés el plan ${user.membershipType}`, puedePagar: false };
   }
-  return { texto: "Tu plan actual", puedePagar: false, aviso: `Se renueva el ${fecha(fin)}` };
+  const aviso = user.membershipCancelled ? `Dado de baja: vence el ${fecha(fin)}` : `Se renueva el ${fecha(fin)}`;
+  return { texto: "Tu plan actual", puedePagar: false, aviso };
 };
 
 export default function Membership() {

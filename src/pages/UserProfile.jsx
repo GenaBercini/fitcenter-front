@@ -18,7 +18,7 @@ import {
 } from "@chakra-ui/react";
 import { useAuth } from "../context/AuthContext";
 import { API_URL } from "../config/api";
-import Swal from "sweetalert2";
+import BajaMembresia from "../components/Dashboard/BajaMembresia";
 
 const UserProfile = () => {
   const {
@@ -52,34 +52,12 @@ const UserProfile = () => {
     user?.membershipEndDate &&
     new Date(user.membershipEndDate) > new Date();
 
-  const darDeBaja = async () => {
-    const { isConfirmed } = await Swal.fire({
-      icon: "warning",
-      title: "¿Dar de baja la membresía?",
-      text: "Se cancela el cobro automático y perdés el acceso desde ahora. Los días que quedan no se devuelven.",
-      showCancelButton: true,
-      confirmButtonText: "Dar de baja",
-      cancelButtonText: "Volver",
-      confirmButtonColor: "#E53E3E",
-    });
-    if (!isConfirmed) return;
-    try {
-      const token = localStorage.getItem("token");
-      const res = await fetch(`${API_URL}/users/${user.id}/membership/cancel`, {
-        method: "POST",
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-        credentials: "include",
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.message || "No se pudo dar de baja");
-      const actualizado = { ...user, ...data.data };
-      setUser(actualizado);
-      updateUser(actualizado);
-      Swal.fire({ icon: "success", title: "Membresía dada de baja", timer: 1800, showConfirmButton: false });
-    } catch (err) {
-      Swal.fire({ icon: "error", title: "No se pudo dar de baja", text: err.message });
-    }
+  const actualizarMembresia = (datos) => {
+    const actualizado = { ...user, ...datos };
+    setUser(actualizado);
+    updateUser(actualizado);
   };
+
 
   const handleSave = async () => {
     try {
@@ -266,9 +244,9 @@ const UserProfile = () => {
                     <Text fontSize="sm" color="gray.500" mt={1}>
                       Vence el {new Date(user.membershipEndDate).toLocaleDateString("es-AR")}
                     </Text>
-                    <Button size="xs" mt={2} colorScheme="red" variant="outline" onClick={darDeBaja}>
-                      Dar de baja
-                    </Button>
+                    <Box mt={2}>
+                      <BajaMembresia user={user} onSaved={actualizarMembresia} propia />
+                    </Box>
                   </>
                 )}
               </Box>
