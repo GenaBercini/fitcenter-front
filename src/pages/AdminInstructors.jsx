@@ -21,6 +21,7 @@ import Swal from "sweetalert2";
 import { useEffect, useState } from "react";
 import { SearchIcon } from "@chakra-ui/icons";
 import AddUser from "../components/Dashboard/AddUser";
+import { NombrePersona, ContactoPersona } from "../components/Dashboard/DatosPersona";
 import EditUser from "../components/Dashboard/EditUser";
 import AprobarUsuario from "../components/Dashboard/AprobarUsuario";
 import EstadoUsuario from "../components/Dashboard/EstadoUsuario";
@@ -98,14 +99,11 @@ const Instructors = () => {
           <AddUser role="instructor" label="Agregar instructor" onSaved={() => location.reload()} />
         </Flex>
 
-        <Table size="md" variant="simple">
+        <Table size="sm" variant="simple">
           <Thead>
             <Tr>
               <Th>Nombre</Th>
-              <Th>Apellido</Th>
-              <Th>Teléfono</Th>
-              <Th>Email</Th>
-              <Th>Dirección</Th>
+              <Th>Contacto</Th>
               <Th>Matrícula</Th>
               <Th>Desde</Th>
               <Th>Estado</Th>
@@ -117,15 +115,9 @@ const Instructors = () => {
             {filteredInstructors && filteredInstructors.length > 0 ? (
               filteredInstructors.map((instructor) => (
                 <Tr key={instructor.id || instructor.email}>
-                  <Td>
-                      {instructor.first_name || "-"}
-                      <Box mt={1}><AprobarUsuario user={instructor} onSaved={actualizar} /></Box>
-                    </Td>
-                  <Td>{instructor.last_name || "-"}</Td>
-                  <Td>{instructor.phone || "-"}</Td>
-                  <Td>{instructor.email || "-"}</Td>
-                  <Td>{instructor.address || "-"}</Td>
-                  <Td>{instructor.registration_number || "-"}</Td>
+                  <Td><NombrePersona user={instructor}><AprobarUsuario user={instructor} onSaved={actualizar} /></NombrePersona></Td>
+                    <Td><ContactoPersona user={instructor} /></Td>
+                  <Td whiteSpace="nowrap">{instructor.registration_number || "-"}</Td>
                   <Td>
                     {instructor.createdAt
                       ? new Date(instructor.createdAt).toLocaleDateString()
@@ -143,7 +135,7 @@ const Instructors = () => {
               ))
             ) : (
               <Tr>
-                <Td colSpan={9} textAlign="center" py={5}>
+                <Td colSpan={6} textAlign="center" py={5}>
                   No se encontraron instructores
                 </Td>
               </Tr>

@@ -22,6 +22,7 @@ import Swal from "sweetalert2";
 import { useEffect, useState } from "react";
 import { SearchIcon } from "@chakra-ui/icons";
 import AddUser from "../components/Dashboard/AddUser";
+import { NombrePersona, ContactoPersona } from "../components/Dashboard/DatosPersona";
 import EditUser from "../components/Dashboard/EditUser";
 import EstadoUsuario from "../components/Dashboard/EstadoUsuario";
 import BajaMembresia from "../components/Dashboard/BajaMembresia";
@@ -98,14 +99,11 @@ const Clients = () => {
           <AddUser role="client" label="Agregar cliente" onSaved={() => location.reload()} />
         </Flex>
 
-        <Table size="md" variant="simple">
+        <Table size="sm" variant="simple">
           <Thead>
             <Tr>
               <Th>Nombre</Th>
-              <Th>Apellido</Th>
-              <Th>Teléfono</Th>
-              <Th>Email</Th>
-              <Th>Dirección</Th>
+              <Th>Contacto</Th>
               <Th>Membresía</Th>
               <Th>Vto. membresía</Th>
               <Th>Estado</Th>
@@ -118,11 +116,8 @@ const Clients = () => {
             filteredClients.length > 0 ? (
                 filteredClients.map((client) => (
                   <Tr key={client.id}>
-                    <Td>{client.first_name}</Td>
-                    <Td>{client.last_name}</Td>
-                    <Td>{client.phone}</Td>
-                    <Td>{client.email}</Td>
-                    <Td>{client.address}</Td>
+                    <Td><NombrePersona user={client} /></Td>
+                    <Td><ContactoPersona user={client} /></Td>
                     <Td>
                       <VStack align="start" spacing={1}>
                         <span>{membresiaActiva(client) ? client.membershipType : "Sin membresía"}</span>
@@ -136,7 +131,7 @@ const Clients = () => {
                 ))
               ) : (
                 <Tr>
-                  <Td colSpan={9} textAlign="center" py={5}>
+                  <Td colSpan={6} textAlign="center" py={5}>
                     No se encontraron clientes
                   </Td>
                 </Tr>

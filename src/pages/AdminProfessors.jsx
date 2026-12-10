@@ -22,6 +22,7 @@ import Swal from "sweetalert2";
 import { useEffect, useState } from "react";
 import { SearchIcon } from "@chakra-ui/icons";
 import AddUser from "../components/Dashboard/AddUser";
+import { NombrePersona, ContactoPersona } from "../components/Dashboard/DatosPersona";
 import EditUser from "../components/Dashboard/EditUser";
 import AprobarUsuario from "../components/Dashboard/AprobarUsuario";
 import EstadoUsuario from "../components/Dashboard/EstadoUsuario";
@@ -98,14 +99,11 @@ const Professors = () => {
           <AddUser role="professor" label="Agregar profesor" onSaved={() => location.reload()} />
         </Flex>
 
-        <Table size="md" variant="simple">
+        <Table size="sm" variant="simple">
           <Thead>
             <Tr>
               <Th>Nombre</Th>
-              <Th>Apellido</Th>
-              <Th>Teléfono</Th>
-              <Th>Email</Th>
-              <Th>Dirección</Th>
+              <Th>Contacto</Th>
               <Th>Matrícula</Th>
               <Th>Desde</Th>
               <Th>Estado</Th>
@@ -118,15 +116,9 @@ const Professors = () => {
               filteredProfessors.length > 0 ? (
                 filteredProfessors.map((professor) => (
                   <Tr key={professor.id}>
-                    <Td>
-                      {professor.first_name}
-                      <Box mt={1}><AprobarUsuario user={professor} onSaved={actualizar} /></Box>
-                    </Td>
-                    <Td>{professor.last_name}</Td>
-                    <Td>{professor.phone}</Td>
-                    <Td>{professor.email}</Td>
-                    <Td>{professor.address}</Td>
-                    <Td>{professor.registration_number}</Td>
+                    <Td><NombrePersona user={professor}><AprobarUsuario user={professor} onSaved={actualizar} /></NombrePersona></Td>
+                    <Td><ContactoPersona user={professor} /></Td>
+                    <Td whiteSpace="nowrap">{professor.registration_number}</Td>
                     <Td>{ professor.createdAt ? new Date(professor.createdAt).toLocaleDateString() : "No se informa"}</Td>
                     <Td><EstadoUsuario user={professor} onSaved={actualizar} /></Td>
                     <Td><HStack spacing={3}>
@@ -136,7 +128,7 @@ const Professors = () => {
                 ))
               ) : (
                 <Tr>
-                  <Td colSpan={9} textAlign="center" py={5}>
+                  <Td colSpan={6} textAlign="center" py={5}>
                     No se encontraron profesores
                   </Td>
                 </Tr>

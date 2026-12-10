@@ -40,6 +40,8 @@ function EstadoUsuario({ user, onSaved }) {
     }
   };
 
+  if (user.approved === false) return <Badge colorScheme="gray">Inactivo</Badge>;
+
   return (
     <HStack spacing={3}>
       <Badge colorScheme={activo ? "green" : "red"}>{activo ? "Activo" : "De baja"}</Badge>
