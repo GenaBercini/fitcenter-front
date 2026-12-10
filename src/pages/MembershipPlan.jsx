@@ -39,7 +39,6 @@ const plans = [
   },
 ];
 
-const DIA_MS = 24 * 60 * 60 * 1000;
 const fecha = (d) => new Date(d).toLocaleDateString("es-AR");
 
 const estadoDelPlan = (user, plan) => {
@@ -49,10 +48,7 @@ const estadoDelPlan = (user, plan) => {
   if (user.membershipType !== plan) {
     return { texto: `Tenés el plan ${user.membershipType}`, puedePagar: false };
   }
-  if (fin - new Date() > 31 * DIA_MS) {
-    return { texto: `Pagado hasta el ${fecha(fin)}`, puedePagar: false };
-  }
-  return { texto: "Pagar el mes siguiente", puedePagar: true, aviso: `Tu plan vence el ${fecha(fin)}` };
+  return { texto: "Tu plan actual", puedePagar: false, aviso: `Se renueva el ${fecha(fin)}` };
 };
 
 export default function Membership() {

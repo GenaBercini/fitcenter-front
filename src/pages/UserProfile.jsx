@@ -56,7 +56,7 @@ const UserProfile = () => {
     const { isConfirmed } = await Swal.fire({
       icon: "warning",
       title: "¿Dar de baja la membresía?",
-      text: "Perdés el acceso desde ahora y los días que quedan no se devuelven.",
+      text: "Se cancela el cobro automático y perdés el acceso desde ahora. Los días que quedan no se devuelven.",
       showCancelButton: true,
       confirmButtonText: "Dar de baja",
       cancelButtonText: "Volver",
