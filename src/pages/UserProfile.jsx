@@ -18,6 +18,7 @@ import {
 } from "@chakra-ui/react";
 import { useAuth } from "../context/AuthContext";
 import { API_URL } from "../config/api";
+import BajaMembresia from "../components/Dashboard/BajaMembresia";
 
 const UserProfile = () => {
   const {
@@ -45,6 +46,18 @@ const UserProfile = () => {
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
+
+  const membresiaActiva =
+    ["Basic", "Premium"].includes(user?.membershipType) &&
+    user?.membershipEndDate &&
+    new Date(user.membershipEndDate) > new Date();
+
+  const actualizarMembresia = (datos) => {
+    const actualizado = { ...user, ...datos };
+    setUser(actualizado);
+    updateUser(actualizado);
+  };
+
 
   const handleSave = async () => {
     try {
@@ -142,7 +155,6 @@ const UserProfile = () => {
         w={{ base: "90%", md: "60%", lg: "45%" }}
         textAlign="center"
       >
-        {/* Imagen y nombre */}
         <VStack spacing={3}>
           <Avatar
             size="2xl"
@@ -164,7 +176,6 @@ const UserProfile = () => {
               Información personal
             </Heading>
 
-            {/* Sección de datos en dos columnas */}
             <Box
               display="grid"
               gridTemplateColumns="1fr 2fr"
@@ -198,7 +209,6 @@ const UserProfile = () => {
                 </React.Fragment>
               ))}
 
-              {/* Estado */}
               <Text color="gray.500" textAlign="left">
                 Estado:
               </Text>
@@ -210,7 +220,6 @@ const UserProfile = () => {
                 {user.banned ? "Baneado" : "Activo"}
               </Text>
 
-              {/* Membresía */}
               <Text color="gray.500" textAlign="left">
                 Membresía:
               </Text>
@@ -218,22 +227,28 @@ const UserProfile = () => {
               <Box textAlign="left">
                 <Badge
                   colorScheme={
-                    user.membershipType === "premium"
-                      ? "green"
-                      : user.membershipType === "basic"
-                        ? "blue"
-                        : "gray"
+                    membresiaActiva
+                      ? user.membershipType === "Premium"
+                        ? "green"
+                        : "blue"
+                      : "gray"
                   }
                   px={2}
                   py={1}
                   borderRadius="md"
                 >
-                  {user.membershipType === "premium"
-                    ? "Premium"
-                    : user.membershipType === "basic"
-                      ? "Basic"
-                      : "Sin membresía"}
+                  {membresiaActiva ? user.membershipType : "Sin membresía"}
                 </Badge>
+                {membresiaActiva && (
+                  <>
+                    <Text fontSize="sm" color="gray.500" mt={1}>
+                      Vence el {new Date(user.membershipEndDate).toLocaleDateString("es-AR")}
+                    </Text>
+                    <Box mt={2}>
+                      <BajaMembresia user={user} onSaved={actualizarMembresia} propia />
+                    </Box>
+                  </>
+                )}
               </Box>
             </Box>
           </Box>
@@ -241,7 +256,6 @@ const UserProfile = () => {
 
         <Divider my={6} />
 
-        {/* Acciones del formulario */}
         <HStack justify="center" spacing={4}>
           {isEditing ? (
             <>

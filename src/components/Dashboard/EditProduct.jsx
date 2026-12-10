@@ -4,6 +4,7 @@ import Swal from "sweetalert2";
 import { getImageUrl } from "../../config/api";
 
 import { API_URL } from "../../config/api";
+import ajustarImagen from "../../utils/ajustarImagen";
 
 function EditProduct({product}) {
 
@@ -80,7 +81,6 @@ function EditProduct({product}) {
                     location.reload();
                 });
                 } else {
-                // Por ejemplo: ya existe otro producto con ese nombre
                 Swal.fire({ title: "Error", text: data.msg || data.message || "No se pudo modificar el producto", icon: "error" });
                 }
             })
@@ -122,7 +122,11 @@ function EditProduct({product}) {
                 type="file" 
                 accept="image/*" 
                 mb={2}
-                onChange={(e) => setImage(e.target.files[0])}
+                onChange={(e) =>
+                  ajustarImagen(e.target.files[0])
+                    .then(setImage)
+                    .catch((err) => Swal.fire("Imagen inválida", err.message, "error"))
+                }
             />
             <Input placeholder='Descripción' mb={2} value={productDescription} onChange={(e) => setDescription(e.target.value)}/>
 

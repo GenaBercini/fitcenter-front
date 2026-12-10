@@ -17,27 +17,47 @@ import {
   NumberInputStepper,
   NumberIncrementStepper,
   NumberDecrementStepper,
+  useToast,
 } from "@chakra-ui/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useCart } from "../../context/cartContext";
+import { useAuth } from "../../context/AuthContext";
 import { getImageUrl } from "../../config/api";
 
 export default function ProductDetail({ isOpen, onClose, product }) {
   const [quantity, setQuantity] = useState(1);
+  const [agregando, setAgregando] = useState(false);
+  const enCurso = useRef(false);
+  const toast = useToast();
   const { addToCart } = useCart();
+  const { user, loading: authLoading, openAuthModal } = useAuth();
 
   if (!product) return null;
 
   const handleAdd = async () => {
-    try {
-      for (let i = 0; i < quantity; i++) {
-        const agregado = await addToCart(product.id);
-        if (agregado === false) break; // sin stock: el aviso ya se mostró
-      }
-      setQuantity(1);
+    if (authLoading || enCurso.current) return;
+    if (!user?.id) {
       onClose();
-    } catch (error) {
-      console.error("Error agregando al carrito:", error);
+      openAuthModal();
+      return;
+    }
+    enCurso.current = true;
+    setAgregando(true);
+    try {
+      const agregado = await addToCart(product.id, quantity);
+      if (agregado) {
+        toast({
+          title: `${quantity > 1 ? `${quantity} × ` : ""}${product.name} agregado al carrito`,
+          status: "success",
+          duration: 2000,
+          position: "top",
+        });
+        setQuantity(1);
+        onClose();
+      }
+    } finally {
+      enCurso.current = false;
+      setAgregando(false);
     }
   };
 
@@ -89,7 +109,7 @@ export default function ProductDetail({ isOpen, onClose, product }) {
         </ModalBody>
 
         <ModalFooter>
-          <Button colorScheme="blue" mr={3} onClick={handleAdd}>
+          <Button colorScheme="blue" mr={3} onClick={handleAdd} isLoading={agregando} loadingText="Agregando...">
             Agregar al carrito
           </Button>
           <Button variant="ghost" onClick={onClose}>

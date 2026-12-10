@@ -2,7 +2,8 @@ import { Button, FormControl, FormLabel, Input, Modal, ModalBody, ModalCloseButt
 import { useState } from "react";
 import Swal from "sweetalert2";
 
-import { API_URL } from "../../config/api";
+import { API_URL, getImageUrl } from "../../config/api";
+import ajustarImagen from "../../utils/ajustarImagen";
 
 function EditCategory({category}) {
 
@@ -48,7 +49,6 @@ function EditCategory({category}) {
                     location.reload();
                 });
                 } else {
-                // Por ejemplo: ya existe otra categoría con ese nombre
                 Swal.fire({ title: "No se pudo modificar la categoría", text: data.msg || data.message || "Error al modificar la categoría", icon: "error" });
                 }
             })
@@ -80,7 +80,7 @@ function EditCategory({category}) {
                 src={
                 image instanceof File
                     ? URL.createObjectURL(image)
-                    : `${API_URL}/uploads/${image}` // si es string, usar URL del servidor
+                    : getImageUrl(image)
                 }
                 alt="Vista previa"
                 style={{ width: "100%", borderRadius: "8px", marginBottom: "10px" }}
@@ -90,7 +90,11 @@ function EditCategory({category}) {
                 type="file" 
                 accept="image/*" 
                 mb={2}
-                onChange={(e) => setImage(e.target.files[0])}
+                onChange={(e) =>
+                  ajustarImagen(e.target.files[0])
+                    .then(setImage)
+                    .catch((err) => Swal.fire("Imagen inválida", err.message, "error"))
+                }
             />
 
             <FormControl display='flex' alignItems='center'>

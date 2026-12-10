@@ -13,7 +13,6 @@ import {
 import { Link as RouterLink } from "react-router-dom";
 import { FiUsers, FiCalendar, FiAward } from "react-icons/fi";
 
-// Azul ultramar tomado de la foto del gimnasio
 const ULTRAMAR = "#1F4E9E";
 
 const highlights = [
@@ -38,7 +37,6 @@ export default function About() {
   return (
     <Box bg="white" py={{ base: 8, md: 14 }}>
       <Container maxW="6xl">
-        {/* Presentación */}
         <Stack
           direction={{ base: "column", md: "row" }}
           spacing={{ base: 10, md: 16 }}
@@ -94,7 +92,6 @@ export default function About() {
           </Box>
         </Stack>
 
-        {/* Cómo entrenamos */}
         <Box mt={{ base: 16, md: 24 }}>
           <Heading as="h2" fontSize={{ base: "2xl", md: "3xl" }} color="gray.800" mb={10}>
             Cómo entrenamos
@@ -125,7 +122,6 @@ export default function About() {
           </SimpleGrid>
         </Box>
 
-        {/* Cierre */}
         <Flex
           mt={{ base: 16, md: 24 }}
           bg={ULTRAMAR}

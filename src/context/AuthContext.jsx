@@ -12,7 +12,6 @@ const RUTA_POR_ROL = {
   client: "/home",
 };
 
-// Lee lo que deja Supabase en la URL al volver de Google o del link del mail
 const leerRetornoDeSupabase = () => {
   const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
   const query = new URLSearchParams(window.location.search);
@@ -61,7 +60,6 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Inicia sesión con el token de Supabase (Google o link del mail)
   const loginConToken = async (token) => {
     const res = await fetch(`${API_URL}/users/auth/google/save`, {
       method: "POST",
@@ -71,13 +69,14 @@ export const AuthProvider = ({ children }) => {
     });
     const result = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(result.message || result.error || "No se pudo iniciar sesión");
+      const error = new Error(result.message || result.error || "No se pudo iniciar sesión");
+      error.code = result.code;
+      throw error;
     }
     guardarSesion(result.token || token, result.data);
     return result;
   };
 
-  // Al volver de Google o del link del mail
   const procesarRetorno = async (retorno) => {
     if (retorno.error) {
       const vencido = retorno.errorCode === "otp_expired";
@@ -108,6 +107,10 @@ export const AuthProvider = ({ children }) => {
       const destino = RUTA_POR_ROL[usuario?.role];
       if (destino) navigate(destino);
     } catch (err) {
+      if (err.code === "pending_approval") {
+        Swal.fire({ icon: "info", title: "Cuenta pendiente de aprobación", text: err.message });
+        return;
+      }
       Swal.fire({ icon: "error", title: "No se pudo iniciar sesión", text: err.message });
     }
   };
@@ -116,7 +119,6 @@ export const AuthProvider = ({ children }) => {
     const fetchUser = async () => {
       try {
         const token = localStorage.getItem("token");
-        // Sin token no hay sesión que revisar
         if (!token) {
           localStorage.removeItem("user");
           setUser(null);
@@ -131,7 +133,7 @@ export const AuthProvider = ({ children }) => {
         });
 
         if (!res.ok) {
-          if (res.status === 401) {
+          if (res.status === 401 || res.status === 403) {
             localStorage.removeItem("user");
             localStorage.removeItem("token");
             setUser(null);
@@ -154,7 +156,6 @@ export const AuthProvider = ({ children }) => {
       }
     };
 
-    // Si venimos de Google o del mail, primero se procesa eso
     const retorno = leerRetornoDeSupabase();
     if (retorno) {
       window.history.replaceState(null, "", window.location.pathname);
@@ -165,7 +166,6 @@ export const AuthProvider = ({ children }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Se mantiene por compatibilidad: inicia sesión con el token de Google
   const signInWithGoogle = async (token) => {
     setLoading(true);
     try {
@@ -191,7 +191,7 @@ export const AuthProvider = ({ children }) => {
       const result = await res.json().catch(() => ({}));
       if (!res.ok) {
         const error = new Error(result.msg || result.message || "Error al iniciar sesión");
-        error.code = result.code; // "email_not_confirmed" si falta confirmar el mail
+        error.code = result.code;
         throw error;
       }
       guardarSesion(result.token, result.data);
@@ -201,7 +201,6 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Registra la cuenta; no inicia sesión hasta que se confirme el email
   const signUp = async (userData) => {
     setLoading(true);
     try {
@@ -217,7 +216,7 @@ export const AuthProvider = ({ children }) => {
       const result = await res.json().catch(() => ({}));
       if (!res.ok) {
         const error = new Error(result.message || result.msg || "Error al registrarse");
-        error.errors = result.errors; // errores campo por campo, si los hay
+        error.errors = result.errors;
         throw error;
       }
       return result;
@@ -226,7 +225,6 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Pide otro mail para confirmar la cuenta
   const resendConfirmation = async (email) => {
     const res = await fetch(`${API_URL}/users/register/resend`, {
       method: "POST",

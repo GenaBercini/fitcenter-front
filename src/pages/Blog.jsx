@@ -17,7 +17,6 @@ import {
 import { Link as RouterLink } from "react-router-dom";
 import { FiCalendar, FiX } from "react-icons/fi";
 
-// Mismo azul ultramar que "Sobre nosotros" y "Contacto"
 const ULTRAMAR = "#1F4E9E";
 
 const novedad = {
@@ -108,7 +107,6 @@ export default function Blog() {
   return (
     <Box bg="white" py={{ base: 8, md: 14 }}>
       <Container maxW="6xl">
-        {/* Encabezado */}
         <Box maxW="640px" mb={{ base: 8, md: 12 }}>
           <Heading
             as="h1"
@@ -124,7 +122,6 @@ export default function Blog() {
           </Text>
         </Box>
 
-        {/* Novedad destacada */}
         <Flex
           bg={ULTRAMAR}
           color="white"
@@ -175,7 +172,6 @@ export default function Blog() {
           </Button>
         </Flex>
 
-        {/* Consejos */}
         <Box maxW="760px" mt={{ base: 14, md: 20 }}>
           <Heading as="h2" fontSize={{ base: "2xl", md: "3xl" }} color="gray.800" mb={8}>
             Consejos

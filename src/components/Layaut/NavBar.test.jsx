@@ -5,18 +5,14 @@ import { MemoryRouter } from "react-router-dom";
 import NavBar from "./NavBar";
 import { useAuth } from "../../context/AuthContext";
 
-// Mockeamos el hook useAuth para controlar el estado de usuario en cada test
 vi.mock("../../context/AuthContext", () => ({
   useAuth: vi.fn(),
 }));
 
-// La NavBar también usa el carrito (para el contador): lo mockeamos vacío
 vi.mock("../../context/cartContext", () => ({
   useCart: () => ({ cart: null }),
 }));
 
-// Mockeamos useNavigate, pero dejamos el resto de react-router-dom real
-// (necesitamos <Link> y <MemoryRouter> funcionando de verdad)
 const mockNavigate = vi.fn();
 vi.mock("react-router-dom", async () => {
   const actual = await vi.importActual("react-router-dom");
@@ -26,7 +22,6 @@ vi.mock("react-router-dom", async () => {
   };
 });
 
-// Helper: renderiza NavBar con los providers que necesita para funcionar
 function renderNavBar() {
   return render(
     <ChakraProvider>
@@ -99,10 +94,8 @@ describe("NavBar", () => {
 
     renderNavBar();
 
-    // Abrimos el menú del avatar
     fireEvent.click(screen.getByRole("button", { name: /avatar/i }));
 
-    // El item del menú aparece de forma asincrónica (animación de Chakra)
     const cerrarSesion = await screen.findByText("Cerrar Sesión");
     fireEvent.click(cerrarSesion);
 

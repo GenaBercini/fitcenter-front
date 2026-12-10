@@ -23,13 +23,11 @@ import Swal from "sweetalert2";
 import { API_URL } from "../../config/api";
 
 
-// Mismas reglas que valida el back
 const LIMITES = {
   name: { min: 2, max: 80 },
   typeEx: { min: 2, max: 40 },
 };
 
-// Saca espacios al principio/final y deja un solo espacio entre palabras
 const limpiar = (valor) => String(valor ?? "").trim().replace(/\s+/g, " ");
 
 const validar = ({ name, typeEx, professorId }) => {
@@ -58,23 +56,22 @@ const nombreProfesor = (p) =>
 
 const FORM_VACIO = { name: "", typeEx: "", professorId: "" };
 
-function AddExercise({ onSaved }) {
+function AddExercise({ onSaved, exercise }) {
+  const editando = !!exercise;
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [form, setForm] = useState(FORM_VACIO);
-  const [tocados, setTocados] = useState({}); // campos por los que ya pasó el usuario
+  const [tocados, setTocados] = useState({});
   const [intentoGuardar, setIntentoGuardar] = useState(false);
   const [erroresServidor, setErroresServidor] = useState({});
   const [errorGeneral, setErrorGeneral] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [profesores, setProfesores] = useState({ data: [], loading: false, error: "" });
-  // El cartel de éxito se muestra cuando el modal terminó de cerrarse
   const mostrarExitoAlCerrar = useRef(false);
 
   const cargarProfesores = useCallback(async () => {
     setProfesores({ data: [], loading: true, error: "" });
     try {
       const res = await fetch(`${API_URL}/users/role/professor`);
-      // El back responde 404 cuando no hay ningún usuario con ese rol
       if (res.status === 404) {
         setProfesores({ data: [], loading: false, error: "" });
         return;
@@ -82,7 +79,7 @@ function AddExercise({ onSaved }) {
       if (!res.ok) throw new Error();
       const json = await res.json();
       const lista = (Array.isArray(json) ? json : json.data || [])
-        .filter((p) => !p.banned)
+        .filter((p) => !p.banned && !p.disabled)
         .sort((a, b) => nombreProfesor(a).localeCompare(nombreProfesor(b)));
       setProfesores({ data: lista, loading: false, error: "" });
     } catch {
@@ -106,6 +103,17 @@ function AddExercise({ onSaved }) {
   };
   const tocar = (campo) => () => setTocados((prev) => ({ ...prev, [campo]: true }));
 
+  const abrir = () => {
+    if (editando) {
+      setForm({
+        name: exercise.name || "",
+        typeEx: exercise.typeEx || "",
+        professorId: String(exercise.professorId || exercise.professor?.id || ""),
+      });
+    }
+    onOpen();
+  };
+
   const cerrar = () => {
     setForm(FORM_VACIO);
     setTocados({});
@@ -125,8 +133,8 @@ function AddExercise({ onSaved }) {
     setGuardando(true);
     setErrorGeneral("");
     try {
-      const res = await fetch(`${API_URL}/exercises`, {
-        method: "POST",
+      const res = await fetch(`${API_URL}/exercises${editando ? `/${exercise.id}` : ""}`, {
+        method: editando ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: limpiar(form.name),
@@ -137,9 +145,8 @@ function AddExercise({ onSaved }) {
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok || data.success === false) {
-        // El back devuelve los errores campo por campo en data.errors
         if (data.errors) setErroresServidor(data.errors);
-        setErrorGeneral(data.msg || "No se pudo crear el ejercicio");
+        setErrorGeneral(data.msg || `No se pudo ${editando ? "guardar" : "crear"} el ejercicio`);
         return;
       }
 
@@ -155,9 +162,13 @@ function AddExercise({ onSaved }) {
 
   return (
     <>
-      <Button colorScheme="blue" onClick={onOpen}>
-        Agregar ejercicio
-      </Button>
+      {editando ? (
+        <Button onClick={abrir}>Editar</Button>
+      ) : (
+        <Button colorScheme="blue" onClick={abrir}>
+          Agregar ejercicio
+        </Button>
+      )}
 
       <Modal
         isOpen={isOpen}
@@ -168,7 +179,7 @@ function AddExercise({ onSaved }) {
           mostrarExitoAlCerrar.current = false;
           Swal.fire({
             title: "Éxito",
-            text: "Ejercicio creado correctamente",
+            text: editando ? "Ejercicio actualizado correctamente" : "Ejercicio creado correctamente",
             icon: "success",
             timer: 1800,
             showConfirmButton: false,
@@ -177,7 +188,7 @@ function AddExercise({ onSaved }) {
       >
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>Nuevo ejercicio</ModalHeader>
+          <ModalHeader>{editando ? "Editar ejercicio" : "Nuevo ejercicio"}</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
             {errorGeneral && (

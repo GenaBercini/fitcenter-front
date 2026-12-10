@@ -46,7 +46,6 @@ const inicioDelDia = (fecha) => {
   return d;
 };
 
-// Días de calendario que faltan hasta una fecha (0 = hoy, 1 = mañana...)
 const diasHasta = (fecha) =>
   Math.round((inicioDelDia(fecha) - inicioDelDia(new Date())) / DIA_MS);
 
@@ -215,7 +214,6 @@ const FilasCargando = ({ filas = 4 }) => (
   </VStack>
 );
 
-// Decide qué mostrar en un panel: cargando, error, vacío o el contenido
 const ContenidoPanel = ({ listado, vacio, estadoVacio, children }) => {
   if (listado.loading) return <FilasCargando />;
   if (listado.error) return <ErrorCarga onRetry={listado.recargar} />;
@@ -243,7 +241,6 @@ const Main = () => {
     ventas.recargar();
   };
 
-  /* --- Clientes y membresías --- */
   const clientes = useMemo(() => {
     const ahora = new Date();
     const inicioMes = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
@@ -266,7 +263,6 @@ const Main = () => {
     return { total: lista.length, activos: activos.length, porVencer, nuevosMes, ultimos };
   }, [usuarios.data]);
 
-  /* --- Turnos del día --- */
   const hoy = DIAS[new Date().getDay()];
   const turnosHoy = useMemo(
     () =>
@@ -278,7 +274,6 @@ const Main = () => {
   const lugaresLibres = turnosHoy.reduce((acc, t) => acc + (Number(t.capacity) || 0), 0);
   const hoyPlural = (hoy.endsWith("s") ? hoy : `${hoy}s`).toLowerCase();
 
-  /* --- Productos más vendidos --- */
   const masVendidos = useMemo(
     () =>
       ventas.data
@@ -293,7 +288,6 @@ const Main = () => {
   );
   const maxVendidos = Math.max(1, ...masVendidos.map((v) => v.cantidad));
 
-  /* --- Indicadores --- */
   const pctActivos = clientes.total ? Math.round((clientes.activos / clientes.total) * 100) : 0;
 
   const stats = [
@@ -348,7 +342,6 @@ const Main = () => {
 
   return (
     <Box maxW="1200px" mx="auto">
-      {/* Banner de bienvenida */}
       <Box
         position="relative"
         overflow="hidden"
@@ -399,14 +392,12 @@ const Main = () => {
         </Flex>
       </Box>
 
-      {/* Indicadores */}
       <SimpleGrid columns={{ base: 1, sm: 2, xl: 4 }} spacing={5} mb={6}>
         {stats.map((s) => (
           <StatCard key={s.label} {...s} />
         ))}
       </SimpleGrid>
 
-      {/* Turnos de hoy + vencimientos */}
       <SimpleGrid columns={{ base: 1, lg: 3 }} spacing={5} mb={5}>
         <Panel title="Turnos de hoy" subtitle={hoy} gridColumn={{ lg: "span 2" }}>
           <ContenidoPanel
@@ -513,7 +504,6 @@ const Main = () => {
         </Panel>
       </SimpleGrid>
 
-      {/* Más vendidos + últimos clientes */}
       <SimpleGrid columns={{ base: 1, lg: 3 }} spacing={5}>
         <Panel title="Productos más vendidos" subtitle="Tienda" gridColumn={{ lg: "span 2" }}>
           <ContenidoPanel

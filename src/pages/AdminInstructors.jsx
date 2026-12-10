@@ -15,17 +15,27 @@ import {
   InputGroup,
   InputLeftElement,
   Input,
+  HStack,
 } from "@chakra-ui/react";
 import Swal from "sweetalert2";
 import { useEffect, useState } from "react";
 import { SearchIcon } from "@chakra-ui/icons";
 import AddUser from "../components/Dashboard/AddUser";
-import EditCategory from "../components/Dashboard/EditCategory";
+import { NombrePersona, ContactoPersona } from "../components/Dashboard/DatosPersona";
+import EditUser from "../components/Dashboard/EditUser";
+import AprobarUsuario from "../components/Dashboard/AprobarUsuario";
+import EstadoUsuario from "../components/Dashboard/EstadoUsuario";
 
 const Instructors = () => {
   const [instructors, setInstructors] = useState([]);
   const [filteredInstructors, setFilteredInstructors] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+
+  const actualizar = (editado) => {
+    const reemplazar = (lista) => (lista || []).map((u) => (u.id === editado.id ? editado : u));
+    setInstructors(reemplazar);
+    setFilteredInstructors(reemplazar);
+  };
 
   useEffect(() => {
     fetch(`${API_URL}/users/role/instructor`)
@@ -89,16 +99,14 @@ const Instructors = () => {
           <AddUser role="instructor" label="Agregar instructor" onSaved={() => location.reload()} />
         </Flex>
 
-        <Table size="md" variant="simple">
+        <Table size="sm" variant="simple">
           <Thead>
             <Tr>
               <Th>Nombre</Th>
-              <Th>Apellido</Th>
-              <Th>Teléfono</Th>
-              <Th>Email</Th>
-              <Th>Dirección</Th>
+              <Th>Contacto</Th>
               <Th>Matrícula</Th>
               <Th>Desde</Th>
+              <Th>Estado</Th>
               <Th>Editar</Th>
             </Tr>
           </Thead>
@@ -107,25 +115,27 @@ const Instructors = () => {
             {filteredInstructors && filteredInstructors.length > 0 ? (
               filteredInstructors.map((instructor) => (
                 <Tr key={instructor.id || instructor.email}>
-                  <Td>{instructor.first_name || "-"}</Td>
-                  <Td>{instructor.last_name || "-"}</Td>
-                  <Td>{instructor.phone || "-"}</Td>
-                  <Td>{instructor.email || "-"}</Td>
-                  <Td>{instructor.adress || instructor.address || "-"}</Td>
-                  <Td>{instructor.registration_number || "-"}</Td>
+                  <Td><NombrePersona user={instructor}><AprobarUsuario user={instructor} onSaved={actualizar} /></NombrePersona></Td>
+                    <Td><ContactoPersona user={instructor} /></Td>
+                  <Td whiteSpace="nowrap">{instructor.registration_number || "-"}</Td>
                   <Td>
                     {instructor.createdAt
                       ? new Date(instructor.createdAt).toLocaleDateString()
                       : "No se informa"}
                   </Td>
                   <Td>
-                    <EditCategory category={instructor} />
+                    <EstadoUsuario user={instructor} onSaved={actualizar} />
+                  </Td>
+                  <Td>
+                    <HStack spacing={3}>
+                      <EditUser user={instructor} onSaved={actualizar} />
+                    </HStack>
                   </Td>
                 </Tr>
               ))
             ) : (
               <Tr>
-                <Td colSpan={8} textAlign="center" py={5}>
+                <Td colSpan={6} textAlign="center" py={5}>
                   No se encontraron instructores
                 </Td>
               </Tr>

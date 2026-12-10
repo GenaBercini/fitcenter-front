@@ -16,12 +16,16 @@ import {
   InputGroup,
   InputLeftElement,
   Input,
+  HStack,
 } from "@chakra-ui/react"
 import Swal from "sweetalert2";
 import { useEffect, useState } from "react";
 import { SearchIcon } from "@chakra-ui/icons";
 import AddUser from "../components/Dashboard/AddUser";
-import EditCategory from "../components/Dashboard/EditCategory";
+import { NombrePersona, ContactoPersona } from "../components/Dashboard/DatosPersona";
+import EditUser from "../components/Dashboard/EditUser";
+import AprobarUsuario from "../components/Dashboard/AprobarUsuario";
+import EstadoUsuario from "../components/Dashboard/EstadoUsuario";
 
 const Professors = () => {
 
@@ -29,6 +33,12 @@ const Professors = () => {
     const [filteredProfessors, setFilteredProfessors] = useState([]);
     const [searchTerm, setSearchTerm] = useState("");
 
+
+    const actualizar = (editado) => {
+      const reemplazar = (lista) => (lista || []).map((u) => (u.id === editado.id ? editado : u));
+      setProfessors(reemplazar);
+      setFilteredProfessors(reemplazar);
+    };
 
     useEffect(() => {
       fetch(`${API_URL}/users/role/professor`)
@@ -89,16 +99,14 @@ const Professors = () => {
           <AddUser role="professor" label="Agregar profesor" onSaved={() => location.reload()} />
         </Flex>
 
-        <Table size="md" variant="simple">
+        <Table size="sm" variant="simple">
           <Thead>
             <Tr>
               <Th>Nombre</Th>
-              <Th>Apellido</Th>
-              <Th>Teléfono</Th>
-              <Th>Email</Th>
-              <Th>Dirección</Th>
+              <Th>Contacto</Th>
               <Th>Matrícula</Th>
               <Th>Desde</Th>
+              <Th>Estado</Th>
               <Th>Editar</Th>
             </Tr>
           </Thead>
@@ -108,19 +116,19 @@ const Professors = () => {
               filteredProfessors.length > 0 ? (
                 filteredProfessors.map((professor) => (
                   <Tr key={professor.id}>
-                    <Td>{professor.first_name}</Td>
-                    <Td>{professor.last_name}</Td>
-                    <Td>{professor.phone}</Td>
-                    <Td>{professor.email}</Td>
-                    <Td>{professor.adress}</Td>
-                    <Td>{professor.registration_number}</Td>
+                    <Td><NombrePersona user={professor}><AprobarUsuario user={professor} onSaved={actualizar} /></NombrePersona></Td>
+                    <Td><ContactoPersona user={professor} /></Td>
+                    <Td whiteSpace="nowrap">{professor.registration_number}</Td>
                     <Td>{ professor.createdAt ? new Date(professor.createdAt).toLocaleDateString() : "No se informa"}</Td>
-                    <Td><EditCategory category={professor} /></Td>
+                    <Td><EstadoUsuario user={professor} onSaved={actualizar} /></Td>
+                    <Td><HStack spacing={3}>
+                      <EditUser user={professor} onSaved={actualizar} />
+                    </HStack></Td>
                   </Tr>
                 ))
               ) : (
                 <Tr>
-                  <Td colSpan="6" textAlign="center" py={5}>
+                  <Td colSpan={6} textAlign="center" py={5}>
                     No se encontraron profesores
                   </Td>
                 </Tr>

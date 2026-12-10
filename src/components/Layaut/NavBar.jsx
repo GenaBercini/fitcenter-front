@@ -76,9 +76,7 @@ export default function NavBar() {
               />
             </Box>
 
-            {/* Acciones de la Derecha: Mis compras, Carrito y Usuario */}
             <HStack spacing={4} alignItems="center">
-              {/* Mis compras (solo si hay usuario) */}
               {user && (
                 <Button
                   variant="ghost"
@@ -93,7 +91,6 @@ export default function NavBar() {
                 </Button>
               )}
 
-              {/* Carrito de Compras */}
               <Box position="relative">
                 <IconButton
                   icon={<FiShoppingCart size={22} />}
@@ -122,7 +119,6 @@ export default function NavBar() {
                 )}
               </Box>
 
-              {/* Menú de Usuario o Botón Acceder */}
               {user != null ? (
                 <Menu>
                   <MenuButton

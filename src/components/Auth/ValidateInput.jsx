@@ -14,8 +14,9 @@ const ValidatedInput = ({
   type,
   inputProps = {},
   handleChange,
+  opcional = false,
 }) => (
-  <FormControl isInvalid={errors[field]} isRequired>
+  <FormControl isInvalid={errors[field]} isRequired={!opcional}>
     <HStack align="center">
       <Input
         type={type}
@@ -24,20 +25,14 @@ const ValidatedInput = ({
         onChange={(e) => handleChange(field, e.target.value)}
         {...inputProps}
       />
-      {(type === "email" || type === "password" || type === "nroMatricula") && (
-        <Text
-          color="red.500"
-          fontWeight="bold"
-          fontSize="lg"
-          visibility={
-            type === "email" || type === "password" || type === "nroMatricula"
-              ? "visible"
-              : "hidden"
-          }
-        >
-          *
-        </Text>
-      )}
+      <Text
+        color="red.500"
+        fontWeight="bold"
+        fontSize="lg"
+        visibility={opcional ? "hidden" : "visible"}
+      >
+        *
+      </Text>
     </HStack>
     <FormErrorMessage>{errors[field]}</FormErrorMessage>
   </FormControl>

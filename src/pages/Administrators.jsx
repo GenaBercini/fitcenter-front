@@ -21,7 +21,8 @@ import Swal from "sweetalert2";
 import { useEffect, useState } from "react";
 import { SearchIcon } from "@chakra-ui/icons";
 import AddUser from "../components/Dashboard/AddUser";
-import EditCategory from "../components/Dashboard/EditCategory";
+import { NombrePersona, ContactoPersona } from "../components/Dashboard/DatosPersona";
+import EditUser from "../components/Dashboard/EditUser";
 
 const Administrators = () => {
 
@@ -29,6 +30,12 @@ const Administrators = () => {
     const [filteredAdmins, setFilteredAdmins] = useState([]);
     const [searchTerm, setSearchTerm] = useState("");
 
+
+    const actualizar = (editado) => {
+      const reemplazar = (lista) => (lista || []).map((u) => (u.id === editado.id ? editado : u));
+      setAdmins(reemplazar);
+      setFilteredAdmins(reemplazar);
+    };
 
     useEffect(() => {
       fetch(`${API_URL}/users/role/admin`)
@@ -88,14 +95,11 @@ const Administrators = () => {
           <AddUser role="admin" label="Agregar administrador" onSaved={() => location.reload()} />
         </Flex>
 
-        <Table size="md" variant="simple">
+        <Table size="sm" variant="simple">
           <Thead>
             <Tr>
               <Th>Nombre</Th>
-              <Th>Apellido</Th>
-              <Th>Teléfono</Th>
-              <Th>Email</Th>
-              <Th>Dirección</Th>
+              <Th>Contacto</Th>
               <Th>Editar</Th>
             </Tr>
           </Thead>
@@ -105,17 +109,14 @@ const Administrators = () => {
             filteredAdmins.length > 0 ? (
                 filteredAdmins.map((admin) => (
                   <Tr key={admin.id}>
-                    <Td>{admin.first_name}</Td>
-                    <Td>{admin.last_name}</Td>
-                    <Td>{admin.phone}</Td>
-                    <Td>{admin.email}</Td>
-                    <Td>{admin.adress}</Td>
-                    <Td><EditCategory category={admin} /></Td>
+                    <Td><NombrePersona user={admin} /></Td>
+                    <Td><ContactoPersona user={admin} /></Td>
+                    <Td><EditUser user={admin} onSaved={actualizar} /></Td>
                   </Tr>
                 ))
               ) : (
                 <Tr>
-                  <Td colSpan="6" textAlign="center" py={5}>
+                  <Td colSpan="3" textAlign="center" py={5}>
                     No se encontraron administradores
                   </Td>
                 </Tr>

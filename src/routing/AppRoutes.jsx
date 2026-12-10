@@ -1,7 +1,6 @@
 import React from "react";
 import { Routes, Route } from "react-router-dom";
 
-// Páginas Públicas y de Socio
 import Landing from "../pages/Landing";
 import Cart from "../pages/Cart";
 import About from "../pages/About";
@@ -17,11 +16,9 @@ import MembershipPlan from "../pages/MembershipPlan";
 import CheckoutSuccess from "../pages/CheckoutSuccess";
 import CheckoutCancel from "../pages/CheckoutCancel";
 
-// Perfiles por Rol
 import InstructorProfile from "../pages/InstructorProfile";
 import ProfessorProfile from "../pages/ProfessorProfile";
 
-// Panel de Administración (Dashboard)
 import Dashboard from "../pages/Dashboard";
 import Main from "../pages/Main";
 import Administrators from "../pages/Administrators";
@@ -31,7 +28,6 @@ import AdminProducts from "../pages/AdminProducts";
 import AdminInstructors from "../pages/AdminInstructors";
 import AdminProfessors from "../pages/AdminProfessors";
 
-// Vistas internas del Dashboard
 import AdminMemberships from "../pages/AdminMemberships";
 import AdminSchedules from "../pages/AdminSchedules";
 import AdminClasses from "../pages/AdminClasses";
@@ -42,7 +38,6 @@ import { ProtectedRoute } from "./ProtectedRoute";
 
 const AppRoutes = () => (
   <Routes>
-    {/* RUTAS PÚBLICAS Y SOCIO */}
     <Route path="/" element={<Landing />} />
     <Route path="/about" element={<About />} />
     <Route path="/blog" element={<Blog />} />
@@ -53,14 +48,12 @@ const AppRoutes = () => (
     <Route path="/profile" element={<UserProfile />} />
     <Route path="/memberships" element={<MembershipPlan />} />
 
-    {/* RUTAS QUE NECESITAN SESIÓN INICIADA */}
     <Route element={<ProtectedRoute />}>
       <Route path="/activities" element={<Activities />} />
       <Route path="/schedule" element={<Schedule />} />
       <Route path="/routine" element={<Routines />} />
     </Route>
 
-    {/* PERFILES PRIVADOS (cada uno solo para su rol) */}
     <Route element={<ProtectedRoute roles={["instructor"]} />}>
       <Route path="/instructor" element={<InstructorProfile />} />
     </Route>
@@ -68,13 +61,11 @@ const AppRoutes = () => (
       <Route path="/professor" element={<ProfessorProfile />} />
     </Route>
 
-    {/* PASARELA DE PAGO */}
     <Route path="/checkout/success" element={<CheckoutSuccess />} />
     <Route path="/checkout/cancel" element={<CheckoutCancel />} />
     <Route path="/membership/success" element={<CheckoutSuccess />} />
     <Route path="/membership/cancel" element={<CheckoutCancel />} />
 
-    {/* PANEL DE ADMINISTRACIÓN (solo admin) */}
     <Route element={<ProtectedRoute roles={["admin"]} />}>
       <Route path="/dashboard/*" element={<Dashboard />}>
         <Route path="main" element={<Main />} />

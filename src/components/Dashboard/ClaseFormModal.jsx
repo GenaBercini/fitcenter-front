@@ -40,7 +40,6 @@ const formDesde = (clase) => ({
   instructorId: clase?.instructorId ? String(clase.instructorId) : "",
 });
 
-// Modal para crear o editar una clase
 function ClaseFormModal({ isOpen, onClose, clase = null, onSaved }) {
   const editando = !!clase;
   const [form, setForm] = useState(formDesde(clase));
@@ -54,10 +53,8 @@ function ClaseFormModal({ isOpen, onClose, clase = null, onSaved }) {
   const instructores = useUsuariosPorRol("instructor", isOpen);
   const tipos = useTiposDeClase(isOpen);
 
-  // El cartel de éxito se muestra cuando el modal terminó de cerrarse
   const exito = useRef(null);
 
-  // Cada vez que se abre, arranca con los datos de la clase (o vacío)
   useEffect(() => {
     if (!isOpen) return;
     setForm(formDesde(clase));
@@ -104,7 +101,6 @@ function ClaseFormModal({ isOpen, onClose, clase = null, onSaved }) {
 
       if (!res.ok || data.success === false) {
         if (res.status === 409) {
-          // Ya hay 2 clases del mismo tipo en ese horario
           setChoqueHorario(true);
         } else if (data.errors) {
           setErroresServidor(data.errors);

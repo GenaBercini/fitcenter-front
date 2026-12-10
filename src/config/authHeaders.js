@@ -1,8 +1,6 @@
 import axios from "axios";
 import { API_URL } from "./api";
 
-// Agrega "Authorization: Bearer <token>" a todos los pedidos al back (fetch y axios)
-
 const vaAlBack = (url) => typeof url === "string" && url.startsWith(API_URL);
 const leerToken = () => localStorage.getItem("token");
 
@@ -10,7 +8,6 @@ export const instalarTokenEnPedidos = () => {
   if (window.__tokenEnPedidos) return;
   window.__tokenEnPedidos = true;
 
-  // fetch
   const fetchOriginal = window.fetch.bind(window);
   window.fetch = (input, init = {}) => {
     const url = typeof input === "string" ? input : input?.url ?? String(input);
@@ -23,7 +20,6 @@ export const instalarTokenEnPedidos = () => {
     return fetchOriginal(input, init);
   };
 
-  // axios
   axios.interceptors.request.use((config) => {
     const token = leerToken();
     if (token && vaAlBack(config.url)) {

@@ -47,7 +47,6 @@ export default function CreateActivityModal({
   const toast = useToast();
   const tipos = useTiposDeClase(isOpen);
 
-  // El instructor que crea la clase desde su perfil ya es el instructor
   const errores = validarClase(newActivity, { pedirInstructor: false });
   const errorDe = (campo) =>
     erroresServidor[campo] || (intentoGuardar && errores[campo]) || "";
@@ -120,7 +119,6 @@ export default function CreateActivityModal({
       }
 
       if (!res.ok) {
-        // El back responde { msg, errors }
         const txt = await res.text();
         let data = {};
         try {

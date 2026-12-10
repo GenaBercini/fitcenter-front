@@ -170,7 +170,6 @@ function HomeView() {
           )}
         </Flex>
 
-        {/* Atajos */}
         <Grid
           templateColumns={{
             base: "1fr",
@@ -265,7 +264,6 @@ function HomeView() {
           </Flex>
         </Grid>
 
-        {/* Sección entrenamiento */}
         <Box mt={10}>
           <Heading size="md" mb={4} color={textColor}>
             Entrenamiento
@@ -292,7 +290,6 @@ function HomeView() {
               </VStack>
             </Flex>
 
-            {/* Lista dinámicas de actividades */}
             <Box w="100%" mt={2}>
               <Text fontWeight="bold" color="blue.500">
                 Actividades Inscriptas
@@ -354,7 +351,6 @@ function HomeView() {
         </Box>
       </Container>
 
-      {/* Modal de Rutina */}
       <Modal isOpen={isOpen} onClose={onClose} size="lg" isCentered>
         <ModalOverlay />
         <ModalContent borderRadius="xl">

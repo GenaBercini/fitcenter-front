@@ -84,10 +84,7 @@ export default function Activities() {
 
         toast({
           title: "No se pudo inscribir",
-          description:
-            errMsg === "You already have an activity"
-              ? "Ya tienes una actividad registrada. Cancela tu inscripción actual para elegir otra."
-              : errMsg,
+          description: errMsg,
           status: "warning",
           duration: 3500,
           isClosable: true,
@@ -154,7 +151,6 @@ export default function Activities() {
     }
   };
 
-  // Los filtros salen de los tipos de clase que existen
   const categories = [
     "Todos",
     ...[
@@ -189,7 +185,6 @@ export default function Activities() {
   return (
     <Box bg="gray.50" minH="100vh" py={8} translate="no">
       <Container maxW="6xl">
-        {/* Botón Volver al Panel */}
         <Button
           leftIcon={<FiArrowLeft />}
           variant="link"
