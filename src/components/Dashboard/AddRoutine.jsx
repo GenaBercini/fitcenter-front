@@ -52,7 +52,9 @@ const validar = ({ typeRoutine, descRoutine, professorId }) => {
 
 const FORM_VACIO = { typeRoutine: "", descRoutine: "", professorId: "", activa: true };
 
-function AddRoutine({ onSaved }) {
+// Sin routine crea una nueva; con routine la edita
+function AddRoutine({ onSaved, routine }) {
+  const editando = !!routine;
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [form, setForm] = useState(FORM_VACIO);
   const [tocados, setTocados] = useState({});
@@ -77,6 +79,18 @@ function AddRoutine({ onSaved }) {
   };
   const tocar = (campo) => () => setTocados((prev) => ({ ...prev, [campo]: true }));
 
+  const abrir = () => {
+    if (editando) {
+      setForm({
+        typeRoutine: routine.typeRoutine || "",
+        descRoutine: routine.descRoutine || "",
+        professorId: String(routine.professorId || routine.professor?.id || ""),
+        activa: !routine.disabled,
+      });
+    }
+    onOpen();
+  };
+
   const cerrar = () => {
     setForm(FORM_VACIO);
     setTocados({});
@@ -93,21 +107,22 @@ function AddRoutine({ onSaved }) {
     setGuardando(true);
     setErrorGeneral("");
     try {
-      const res = await fetch(`${API_URL}/routines`, {
-        method: "POST",
+      const res = await fetch(`${API_URL}/routines${editando ? `/${routine.id}` : ""}`, {
+        method: editando ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           typeRoutine: limpiar(form.typeRoutine),
           descRoutine: limpiar(form.descRoutine),
           professorId: Number(form.professorId),
-          disabled: !form.activa,
+          // Al editar, el estado se cambia con el switch de la tabla
+          ...(!editando && { disabled: !form.activa }),
         }),
       });
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok || data.success === false) {
         if (data.errors) setErroresServidor(data.errors);
-        setErrorGeneral(data.msg || "No se pudo crear la rutina");
+        setErrorGeneral(data.msg || `No se pudo ${editando ? "guardar" : "crear"} la rutina`);
         return;
       }
 
@@ -123,9 +138,13 @@ function AddRoutine({ onSaved }) {
 
   return (
     <>
-      <Button colorScheme="blue" onClick={onOpen}>
-        Agregar Rutina
-      </Button>
+      {editando ? (
+        <Button onClick={abrir}>Editar</Button>
+      ) : (
+        <Button colorScheme="blue" onClick={abrir}>
+          Agregar Rutina
+        </Button>
+      )}
 
       <Modal
         isOpen={isOpen}
@@ -137,7 +156,7 @@ function AddRoutine({ onSaved }) {
           rutinaCreada.current = null;
           Swal.fire({
             title: "Rutina creada",
-            text: `"${nombre}" se creó correctamente.`,
+            text: `"${nombre}" se ${editando ? "actualizó" : "creó"} correctamente.`,
             icon: "success",
             timer: 1800,
             showConfirmButton: false,
@@ -146,7 +165,7 @@ function AddRoutine({ onSaved }) {
       >
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>Nueva rutina</ModalHeader>
+          <ModalHeader>{editando ? "Editar rutina" : "Nueva rutina"}</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
             {errorGeneral && (
@@ -189,15 +208,17 @@ function AddRoutine({ onSaved }) {
               error={errorDe("professorId")}
             />
 
-            <FormControl display="flex" alignItems="center">
-              <FormLabel mb="0" fontSize="sm">
-                {form.activa ? "Activa" : "Inactiva"}
-              </FormLabel>
-              <Switch
-                isChecked={form.activa}
-                onChange={() => setForm((prev) => ({ ...prev, activa: !prev.activa }))}
-              />
-            </FormControl>
+            {!editando && (
+              <FormControl display="flex" alignItems="center">
+                <FormLabel mb="0" fontSize="sm">
+                  {form.activa ? "Activa" : "Inactiva"}
+                </FormLabel>
+                <Switch
+                  isChecked={form.activa}
+                  onChange={() => setForm((prev) => ({ ...prev, activa: !prev.activa }))}
+                />
+              </FormControl>
+            )}
           </ModalBody>
 
           <ModalFooter>

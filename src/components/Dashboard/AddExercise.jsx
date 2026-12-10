@@ -58,7 +58,9 @@ const nombreProfesor = (p) =>
 
 const FORM_VACIO = { name: "", typeEx: "", professorId: "" };
 
-function AddExercise({ onSaved }) {
+// Sin exercise crea uno nuevo; con exercise lo edita
+function AddExercise({ onSaved, exercise }) {
+  const editando = !!exercise;
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [form, setForm] = useState(FORM_VACIO);
   const [tocados, setTocados] = useState({}); // campos por los que ya pasó el usuario
@@ -106,6 +108,17 @@ function AddExercise({ onSaved }) {
   };
   const tocar = (campo) => () => setTocados((prev) => ({ ...prev, [campo]: true }));
 
+  const abrir = () => {
+    if (editando) {
+      setForm({
+        name: exercise.name || "",
+        typeEx: exercise.typeEx || "",
+        professorId: String(exercise.professorId || exercise.professor?.id || ""),
+      });
+    }
+    onOpen();
+  };
+
   const cerrar = () => {
     setForm(FORM_VACIO);
     setTocados({});
@@ -125,8 +138,8 @@ function AddExercise({ onSaved }) {
     setGuardando(true);
     setErrorGeneral("");
     try {
-      const res = await fetch(`${API_URL}/exercises`, {
-        method: "POST",
+      const res = await fetch(`${API_URL}/exercises${editando ? `/${exercise.id}` : ""}`, {
+        method: editando ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: limpiar(form.name),
@@ -139,7 +152,7 @@ function AddExercise({ onSaved }) {
       if (!res.ok || data.success === false) {
         // El back devuelve los errores campo por campo en data.errors
         if (data.errors) setErroresServidor(data.errors);
-        setErrorGeneral(data.msg || "No se pudo crear el ejercicio");
+        setErrorGeneral(data.msg || `No se pudo ${editando ? "guardar" : "crear"} el ejercicio`);
         return;
       }
 
@@ -155,9 +168,13 @@ function AddExercise({ onSaved }) {
 
   return (
     <>
-      <Button colorScheme="blue" onClick={onOpen}>
-        Agregar ejercicio
-      </Button>
+      {editando ? (
+        <Button onClick={abrir}>Editar</Button>
+      ) : (
+        <Button colorScheme="blue" onClick={abrir}>
+          Agregar ejercicio
+        </Button>
+      )}
 
       <Modal
         isOpen={isOpen}
@@ -168,7 +185,7 @@ function AddExercise({ onSaved }) {
           mostrarExitoAlCerrar.current = false;
           Swal.fire({
             title: "Éxito",
-            text: "Ejercicio creado correctamente",
+            text: editando ? "Ejercicio actualizado correctamente" : "Ejercicio creado correctamente",
             icon: "success",
             timer: 1800,
             showConfirmButton: false,
@@ -177,7 +194,7 @@ function AddExercise({ onSaved }) {
       >
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>Nuevo ejercicio</ModalHeader>
+          <ModalHeader>{editando ? "Editar ejercicio" : "Nuevo ejercicio"}</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
             {errorGeneral && (

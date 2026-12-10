@@ -95,6 +95,7 @@ export default function AdminRoutines() {
             <Th>DESCRIPCIÓN</Th>
             <Th>PROFESOR</Th>
             <Th>ESTADO</Th>
+            <Th textAlign="right">EDITOR</Th>
           </Tr>
         </Thead>
         <Tbody>
@@ -124,6 +125,9 @@ export default function AdminRoutines() {
                     onChange={() => toggleRoutine(r).catch(console.error)}
                     aria-label={`Cambiar estado de ${r.typeRoutine}`}
                   />
+                </Td>
+                <Td textAlign="right">
+                  <AddRoutine routine={r} onSaved={fetchRoutines} />
                 </Td>
               </Tr>
             );

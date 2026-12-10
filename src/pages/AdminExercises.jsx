@@ -95,6 +95,7 @@ export default function AdminExercises() {
             <Th>TIPO DE EJERCICIO</Th>
             <Th>PROFESOR</Th>
             <Th>ESTADO</Th>
+            <Th textAlign="right">EDITOR</Th>
           </Tr>
         </Thead>
         <Tbody>
@@ -119,6 +120,9 @@ export default function AdminExercises() {
                   onChange={() => toggleExercise(ex).catch(console.error)}
                   aria-label={`Cambiar estado de ${ex.name}`}
                 />
+              </Td>
+              <Td textAlign="right">
+                <AddExercise exercise={ex} onSaved={fetchExercises} />
               </Td>
             </Tr>
           ))}
