@@ -12,14 +12,14 @@ import {
 import { FaCheck } from "react-icons/fa";
 import axios from "axios";
 import Swal from "sweetalert2";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import API_URL from "../config/api";
 
 const plans = [
   {
     name: "Basic",
-    price: 20,
+    price: 25,
     benefits: [
       "Acceso al gimnasio",
       "Uso de máquinas de musculación y cardio",
@@ -29,7 +29,7 @@ const plans = [
   },
   {
     name: "Premium",
-    price: 30,
+    price: 50,
     benefits: [
       "Todo lo del Basic",
       "Acceso a clases grupales",
@@ -54,6 +54,14 @@ const estadoDelPlan = (user, plan) => {
 export default function Membership() {
   const { user, loading: authLoading, openAuthModal } = useAuth();
   const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [precios, setPrecios] = useState({});
+
+  useEffect(() => {
+    fetch(`${API_URL}/users/membership/prices`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => data?.data && setPrecios(data.data))
+      .catch(() => {});
+  }, []);
 
   const payMembership = async (membershipType, userId) => {
     try {
@@ -135,7 +143,7 @@ export default function Membership() {
                     $
                   </Text>
                   <Text fontSize={"6xl"} fontWeight={800} color="blue.500">
-                    {plan.price}
+                    {precios[plan.name] ?? plan.price}
                   </Text>
                   <Text color={"gray.500"}>/mensuales</Text>
                 </Stack>
