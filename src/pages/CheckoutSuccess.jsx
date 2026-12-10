@@ -14,11 +14,22 @@ export default function CheckoutSuccess() {
 
   useEffect(() => {
     if (!user?.id) return;
+    const sessionId = new URLSearchParams(search).get("session_id");
     if (!esMembresia) {
-      fetchActiveCart();
+      const confirmarCompra = async () => {
+        if (sessionId) {
+          await fetch(`${API_URL}/cart/checkout/confirm`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ sessionId }),
+          }).catch(() => null);
+        }
+        fetchActiveCart();
+      };
+      confirmarCompra();
       return;
     }
-    const sessionId = new URLSearchParams(search).get("session_id");
     const actualizarUsuario = async () => {
       try {
         if (sessionId) {
