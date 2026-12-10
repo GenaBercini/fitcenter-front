@@ -28,7 +28,7 @@ export const CartProvider = ({ children }) => {
     }
   };
 
-  const addToCart = async (productId) => {
+  const addToCart = async (productId, quantity = 1) => {
     if (!cart?.id) {
       console.warn("No hay carrito activo para agregar producto");
       return;
@@ -36,6 +36,7 @@ export const CartProvider = ({ children }) => {
     try {
       const { data } = await axios.post(`${API_URL}/cart/add/${cart.id}`, {
         productId,
+        quantity,
       });
       setCart(data.data);
       return true;
