@@ -14,7 +14,7 @@ function EstadoUsuario({ user, onSaved }) {
       title: activo ? `¿Dar de baja a ${nombre}?` : `¿Volver a habilitar a ${nombre}?`,
       text: activo
         ? user.role === "client"
-          ? "No va a poder iniciar sesión. Su membresía no se toca: si querés que deje de pagar, dala de baja aparte. Podés volver a habilitarlo cuando quieras."
+          ? "No va a poder iniciar sesión. Podés volver a habilitarlo cuando quieras."
           : "No va a poder iniciar sesión ni aparecer para asignarle clases, ejercicios o rutinas. Podés volver a habilitarlo cuando quieras."
         : "Va a poder iniciar sesión de nuevo.",
       showCancelButton: true,

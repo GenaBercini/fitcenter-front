@@ -44,6 +44,9 @@ function BajaMembresia({ user, onSaved, propia = false }) {
       if (onSaved) onSaved(data.data);
     } catch (err) {
       Swal.fire({ title: "Error", text: err.message, icon: "error" });
+      const res = await fetch(`${API_URL}/users/${user.id}`, { credentials: "include" }).catch(() => null);
+      const actual = res?.ok ? await res.json().catch(() => null) : null;
+      if (actual?.data && onSaved) onSaved(actual.data);
     } finally {
       setGuardando(false);
     }
