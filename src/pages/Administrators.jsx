@@ -21,7 +21,7 @@ import Swal from "sweetalert2";
 import { useEffect, useState } from "react";
 import { SearchIcon } from "@chakra-ui/icons";
 import AddUser from "../components/Dashboard/AddUser";
-import EditCategory from "../components/Dashboard/EditCategory";
+import EditUser from "../components/Dashboard/EditUser";
 
 const Administrators = () => {
 
@@ -29,6 +29,13 @@ const Administrators = () => {
     const [filteredAdmins, setFilteredAdmins] = useState([]);
     const [searchTerm, setSearchTerm] = useState("");
 
+
+    // Reemplaza al usuario editado en la lista sin recargar la página
+    const actualizar = (editado) => {
+      const reemplazar = (lista) => (lista || []).map((u) => (u.id === editado.id ? editado : u));
+      setAdmins(reemplazar);
+      setFilteredAdmins(reemplazar);
+    };
 
     useEffect(() => {
       fetch(`${API_URL}/users/role/admin`)
@@ -109,8 +116,8 @@ const Administrators = () => {
                     <Td>{admin.last_name}</Td>
                     <Td>{admin.phone}</Td>
                     <Td>{admin.email}</Td>
-                    <Td>{admin.adress}</Td>
-                    <Td><EditCategory category={admin} /></Td>
+                    <Td>{admin.address}</Td>
+                    <Td><EditUser user={admin} onSaved={actualizar} /></Td>
                   </Tr>
                 ))
               ) : (

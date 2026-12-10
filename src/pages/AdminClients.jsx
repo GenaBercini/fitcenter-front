@@ -21,7 +21,7 @@ import Swal from "sweetalert2";
 import { useEffect, useState } from "react";
 import { SearchIcon } from "@chakra-ui/icons";
 import AddUser from "../components/Dashboard/AddUser";
-import EditCategory from "../components/Dashboard/EditCategory";
+import EditUser from "../components/Dashboard/EditUser";
 
 const Clients = () => {
 
@@ -29,6 +29,13 @@ const Clients = () => {
     const [filteredClients, setFilteredClients] = useState([]);
     const [searchTerm, setSearchTerm] = useState("");
 
+
+    // Reemplaza al usuario editado en la lista sin recargar la página
+    const actualizar = (editado) => {
+      const reemplazar = (lista) => (lista || []).map((u) => (u.id === editado.id ? editado : u));
+      setClients(reemplazar);
+      setFilteredClients(reemplazar);
+    };
 
     useEffect(() => {
       fetch(`${API_URL}/users/role/client`)
@@ -111,10 +118,10 @@ const Clients = () => {
                     <Td>{client.last_name}</Td>
                     <Td>{client.phone}</Td>
                     <Td>{client.email}</Td>
-                    <Td>{client.adress}</Td>
+                    <Td>{client.address}</Td>
                     <Td>{client.membershipType}</Td>
                     <Td>{ client.membershipEndDate ? new Date(client.membershipEndDate).toLocaleDateString() : "No se informa"}</Td>
-                    <Td><EditCategory category={client} /></Td>
+                    <Td><EditUser user={client} onSaved={actualizar} /></Td>
                   </Tr>
                 ))
               ) : (

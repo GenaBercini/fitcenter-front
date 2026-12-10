@@ -15,17 +15,26 @@ import {
   InputGroup,
   InputLeftElement,
   Input,
+  HStack,
 } from "@chakra-ui/react";
 import Swal from "sweetalert2";
 import { useEffect, useState } from "react";
 import { SearchIcon } from "@chakra-ui/icons";
 import AddUser from "../components/Dashboard/AddUser";
-import EditCategory from "../components/Dashboard/EditCategory";
+import EditUser from "../components/Dashboard/EditUser";
+import AprobarUsuario from "../components/Dashboard/AprobarUsuario";
 
 const Instructors = () => {
   const [instructors, setInstructors] = useState([]);
   const [filteredInstructors, setFilteredInstructors] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+
+  // Reemplaza al usuario editado en la lista sin recargar la página
+  const actualizar = (editado) => {
+    const reemplazar = (lista) => (lista || []).map((u) => (u.id === editado.id ? editado : u));
+    setInstructors(reemplazar);
+    setFilteredInstructors(reemplazar);
+  };
 
   useEffect(() => {
     fetch(`${API_URL}/users/role/instructor`)
@@ -111,7 +120,7 @@ const Instructors = () => {
                   <Td>{instructor.last_name || "-"}</Td>
                   <Td>{instructor.phone || "-"}</Td>
                   <Td>{instructor.email || "-"}</Td>
-                  <Td>{instructor.adress || instructor.address || "-"}</Td>
+                  <Td>{instructor.address || "-"}</Td>
                   <Td>{instructor.registration_number || "-"}</Td>
                   <Td>
                     {instructor.createdAt
@@ -119,7 +128,10 @@ const Instructors = () => {
                       : "No se informa"}
                   </Td>
                   <Td>
-                    <EditCategory category={instructor} />
+                    <HStack spacing={3}>
+                      <EditUser user={instructor} onSaved={actualizar} />
+                      <AprobarUsuario user={instructor} onSaved={actualizar} />
+                    </HStack>
                   </Td>
                 </Tr>
               ))

@@ -16,12 +16,14 @@ import {
   InputGroup,
   InputLeftElement,
   Input,
+  HStack,
 } from "@chakra-ui/react"
 import Swal from "sweetalert2";
 import { useEffect, useState } from "react";
 import { SearchIcon } from "@chakra-ui/icons";
 import AddUser from "../components/Dashboard/AddUser";
-import EditCategory from "../components/Dashboard/EditCategory";
+import EditUser from "../components/Dashboard/EditUser";
+import AprobarUsuario from "../components/Dashboard/AprobarUsuario";
 
 const Professors = () => {
 
@@ -29,6 +31,13 @@ const Professors = () => {
     const [filteredProfessors, setFilteredProfessors] = useState([]);
     const [searchTerm, setSearchTerm] = useState("");
 
+
+    // Reemplaza al usuario editado en la lista sin recargar la página
+    const actualizar = (editado) => {
+      const reemplazar = (lista) => (lista || []).map((u) => (u.id === editado.id ? editado : u));
+      setProfessors(reemplazar);
+      setFilteredProfessors(reemplazar);
+    };
 
     useEffect(() => {
       fetch(`${API_URL}/users/role/professor`)
@@ -112,10 +121,13 @@ const Professors = () => {
                     <Td>{professor.last_name}</Td>
                     <Td>{professor.phone}</Td>
                     <Td>{professor.email}</Td>
-                    <Td>{professor.adress}</Td>
+                    <Td>{professor.address}</Td>
                     <Td>{professor.registration_number}</Td>
                     <Td>{ professor.createdAt ? new Date(professor.createdAt).toLocaleDateString() : "No se informa"}</Td>
-                    <Td><EditCategory category={professor} /></Td>
+                    <Td><HStack spacing={3}>
+                      <EditUser user={professor} onSaved={actualizar} />
+                      <AprobarUsuario user={professor} onSaved={actualizar} />
+                    </HStack></Td>
                   </Tr>
                 ))
               ) : (

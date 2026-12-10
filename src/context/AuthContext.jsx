@@ -71,7 +71,9 @@ export const AuthProvider = ({ children }) => {
     });
     const result = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(result.message || result.error || "No se pudo iniciar sesión");
+      const error = new Error(result.message || result.error || "No se pudo iniciar sesión");
+      error.code = result.code;
+      throw error;
     }
     guardarSesion(result.token || token, result.data);
     return result;
@@ -108,6 +110,11 @@ export const AuthProvider = ({ children }) => {
       const destino = RUTA_POR_ROL[usuario?.role];
       if (destino) navigate(destino);
     } catch (err) {
+      // Profesor o instructor que confirmó el mail pero todavía no lo aprobó un admin
+      if (err.code === "pending_approval") {
+        Swal.fire({ icon: "info", title: "Cuenta pendiente de aprobación", text: err.message });
+        return;
+      }
       Swal.fire({ icon: "error", title: "No se pudo iniciar sesión", text: err.message });
     }
   };
@@ -131,7 +138,7 @@ export const AuthProvider = ({ children }) => {
         });
 
         if (!res.ok) {
-          if (res.status === 401) {
+          if (res.status === 401 || res.status === 403) {
             localStorage.removeItem("user");
             localStorage.removeItem("token");
             setUser(null);
