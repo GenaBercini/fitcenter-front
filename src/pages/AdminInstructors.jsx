@@ -117,7 +117,10 @@ const Instructors = () => {
             {filteredInstructors && filteredInstructors.length > 0 ? (
               filteredInstructors.map((instructor) => (
                 <Tr key={instructor.id || instructor.email}>
-                  <Td>{instructor.first_name || "-"}</Td>
+                  <Td>
+                      {instructor.first_name || "-"}
+                      <Box mt={1}><AprobarUsuario user={instructor} onSaved={actualizar} /></Box>
+                    </Td>
                   <Td>{instructor.last_name || "-"}</Td>
                   <Td>{instructor.phone || "-"}</Td>
                   <Td>{instructor.email || "-"}</Td>
@@ -134,7 +137,6 @@ const Instructors = () => {
                   <Td>
                     <HStack spacing={3}>
                       <EditUser user={instructor} onSaved={actualizar} />
-                      <AprobarUsuario user={instructor} onSaved={actualizar} />
                     </HStack>
                   </Td>
                 </Tr>

@@ -118,7 +118,10 @@ const Professors = () => {
               filteredProfessors.length > 0 ? (
                 filteredProfessors.map((professor) => (
                   <Tr key={professor.id}>
-                    <Td>{professor.first_name}</Td>
+                    <Td>
+                      {professor.first_name}
+                      <Box mt={1}><AprobarUsuario user={professor} onSaved={actualizar} /></Box>
+                    </Td>
                     <Td>{professor.last_name}</Td>
                     <Td>{professor.phone}</Td>
                     <Td>{professor.email}</Td>
@@ -128,7 +131,6 @@ const Professors = () => {
                     <Td><EstadoUsuario user={professor} onSaved={actualizar} /></Td>
                     <Td><HStack spacing={3}>
                       <EditUser user={professor} onSaved={actualizar} />
-                      <AprobarUsuario user={professor} onSaved={actualizar} />
                     </HStack></Td>
                   </Tr>
                 ))
