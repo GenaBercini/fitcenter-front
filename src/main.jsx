@@ -9,7 +9,6 @@ import "./index.css";
 import App from "./App.jsx";
 import { instalarTokenEnPedidos } from "./config/authHeaders.js";
 
-// Agrega el token de sesión a todos los pedidos al back
 instalarTokenEnPedidos();
 
 createRoot(document.getElementById("root")).render(

@@ -28,7 +28,6 @@ import { useAuth } from "../context/AuthContext";
 import Swal from "sweetalert2";
 import { API_URL } from "../config/api";
 
-// Las alertas van arriba de los modales de Chakra (z-index 1400)
 const alerta = (opciones) =>
   Swal.fire({
     ...opciones,
@@ -97,7 +96,6 @@ export default function ProfessorProfile() {
     onClose: onCloseRoutine,
   } = useDisclosure();
 
-  // Acción a ejecutar cuando un modal terminó de cerrarse
   const alCerrarModal = useRef(null);
   const ejecutarAlCerrarModal = () => {
     const accion = alCerrarModal.current;
@@ -327,7 +325,6 @@ export default function ProfessorProfile() {
       setExercises((prev) => prev.filter((e) => e.id !== exerciseId));
 
       setSelectedExercises((prev) => prev.filter((id) => id !== exerciseId));
-      // Que también desaparezca de la tarjeta de la rutina, sin recargar
       setRoutines((prev) =>
         prev.map((r) => ({
           ...r,
@@ -639,7 +636,6 @@ export default function ProfessorProfile() {
                   colorScheme="red"
                   variant="outline"
                   onClick={() => {
-                    // Se cierra el modal y, cuando terminó de cerrarse, se pide confirmación
                     const id = editingExercise?.id;
                     if (id) alCerrarModal.current = () => handleDeleteExercise(id);
                     closeExerciseModal();
@@ -746,7 +742,6 @@ export default function ProfessorProfile() {
                   colorScheme="red"
                   variant="outline"
                   onClick={() => {
-                    // Se cierra el modal y, cuando terminó de cerrarse, se pide confirmación
                     const id = editingRoutine?.id;
                     if (id) alCerrarModal.current = () => handleDeleteRoutine(id);
                     closeRoutineModal();

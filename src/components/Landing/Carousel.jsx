@@ -6,7 +6,6 @@ export default function Carousel({ items = [], renderItem }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [visibleCount, setVisibleCount] = useState(1);
 
-  // Detecta cuántos productos entran en pantalla según el ancho
   useEffect(() => {
     const updateVisibleCount = () => {
       const width = window.innerWidth;
@@ -21,14 +20,12 @@ export default function Carousel({ items = [], renderItem }) {
     return () => window.removeEventListener("resize", updateVisibleCount);
   }, []);
 
-  // Resetea el índice si la lista filtrada cambia de tamaño
   useEffect(() => {
     setCurrentIndex(0);
   }, [items.length]);
 
   if (!items || items.length === 0) return null;
 
-  // Si la cantidad de items es menor o igual al espacio visible en pantalla, no aplicamos loop
   const isSmallList = items.length <= visibleCount;
 
   const handleNext = () => {
@@ -41,7 +38,6 @@ export default function Carousel({ items = [], renderItem }) {
     setCurrentIndex((prev) => (prev - 1 + items.length) % items.length);
   };
 
-  // Generamos la lista de items a mostrar sin duplicar si no hay suficientes
   const visibleItems = isSmallList
     ? items
     : Array.from(
@@ -52,7 +48,6 @@ export default function Carousel({ items = [], renderItem }) {
   return (
     <VStack spacing={4} align="center" width="100%">
       <HStack spacing={4} width="100%" justify="center">
-        {/* Oculta el botón anterior si entran todos los items en pantalla */}
         {!isSmallList && (
           <Button onClick={handlePrev} variant="ghost" rounded="full">
             <ChevronLeftIcon boxSize={6} />
@@ -82,7 +77,6 @@ export default function Carousel({ items = [], renderItem }) {
           ))}
         </HStack>
 
-        {/* Oculta el botón siguiente si entran todos los items en pantalla */}
         {!isSmallList && (
           <Button onClick={handleNext} variant="ghost" rounded="full">
             <ChevronRightIcon boxSize={6} />

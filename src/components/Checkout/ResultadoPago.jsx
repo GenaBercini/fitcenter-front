@@ -1,7 +1,6 @@
 import { Box, Button, Container, Heading, Icon, Stack, Text } from "@chakra-ui/react";
 import { Link as RouterLink } from "react-router-dom";
 
-// Mismo azul que "Sobre nosotros", "Blog" y "Contacto"
 const ULTRAMAR = "#1F4E9E";
 
 export default function ResultadoPago({ icono, colorIcono, titulo, texto, acciones, children }) {

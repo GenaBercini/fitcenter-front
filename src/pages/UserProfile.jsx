@@ -142,7 +142,6 @@ const UserProfile = () => {
         w={{ base: "90%", md: "60%", lg: "45%" }}
         textAlign="center"
       >
-        {/* Imagen y nombre */}
         <VStack spacing={3}>
           <Avatar
             size="2xl"
@@ -164,7 +163,6 @@ const UserProfile = () => {
               Información personal
             </Heading>
 
-            {/* Sección de datos en dos columnas */}
             <Box
               display="grid"
               gridTemplateColumns="1fr 2fr"
@@ -198,7 +196,6 @@ const UserProfile = () => {
                 </React.Fragment>
               ))}
 
-              {/* Estado */}
               <Text color="gray.500" textAlign="left">
                 Estado:
               </Text>
@@ -210,7 +207,6 @@ const UserProfile = () => {
                 {user.banned ? "Baneado" : "Activo"}
               </Text>
 
-              {/* Membresía */}
               <Text color="gray.500" textAlign="left">
                 Membresía:
               </Text>
@@ -241,7 +237,6 @@ const UserProfile = () => {
 
         <Divider my={6} />
 
-        {/* Acciones del formulario */}
         <HStack justify="center" spacing={4}>
           {isEditing ? (
             <>

@@ -4,11 +4,9 @@ import { API_URL } from "../config/api";
 export const nombreUsuario = (u) =>
   u ? [u.first_name, u.last_name].filter(Boolean).join(" ") || u.email || "" : "";
 
-// true mientras la lista no sirve para elegir (cargando, con error o vacía)
 export const listaNoDisponible = (lista) =>
   lista.loading || !!lista.error || lista.data.length === 0;
 
-// Trae los usuarios de un rol para un selector (solo pide la lista si activo es true)
 const useUsuariosPorRol = (rol, activo = true) => {
   const [estado, setEstado] = useState({ data: [], loading: false, error: "" });
 
@@ -17,7 +15,6 @@ const useUsuariosPorRol = (rol, activo = true) => {
     try {
       const res = await fetch(`${API_URL}/users/role/${rol}`);
 
-      // El back responde 404 cuando no hay ningún usuario con ese rol
       if (res.status === 404) {
         setEstado({ data: [], loading: false, error: "" });
         return;

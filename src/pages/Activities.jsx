@@ -154,7 +154,6 @@ export default function Activities() {
     }
   };
 
-  // Los filtros salen de los tipos de clase que existen
   const categories = [
     "Todos",
     ...[
@@ -189,7 +188,6 @@ export default function Activities() {
   return (
     <Box bg="gray.50" minH="100vh" py={8} translate="no">
       <Container maxW="6xl">
-        {/* Botón Volver al Panel */}
         <Button
           leftIcon={<FiArrowLeft />}
           variant="link"

@@ -5,12 +5,10 @@ import Main from "./Main";
 import { Box, Flex, Heading, VStack } from "@chakra-ui/react";
 
 const Dashboard = () => {
-  // En /dashboard a secas (sin ninguna sección elegida) se muestra el Inicio
   const outlet = useOutlet();
 
   return (
     <Flex minH="100vh" bg="gray.100">
-      {/* Menú lateral izquierdo */}
       <Box
         w="260px"
         bg="gray.800"
@@ -30,7 +28,6 @@ const Dashboard = () => {
         </VStack>
       </Box>
 
-      {/* Contenido dinámico */}
       <Box flex="1" bg="gray.50" p={{ base: 4, md: 8 }} overflowY="auto">
         {outlet || <Main />}
       </Box>

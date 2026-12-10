@@ -48,7 +48,6 @@ function EditMembership({ membership, onSaved }) {
         .then(async (res) => ({ ok: res.ok, data: await res.json().catch(() => ({})) }))
         .then(({ ok, data }) => {
           if (!ok) {
-            // Por ejemplo: ya existe otra membresía con ese nombre
             Swal.fire({
               title: "Error",
               text: data.message || data.msg || "No se pudo modificar la membresía",

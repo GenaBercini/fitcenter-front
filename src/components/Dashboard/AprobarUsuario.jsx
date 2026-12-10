@@ -3,7 +3,6 @@ import { Badge, Button, HStack } from "@chakra-ui/react";
 import Swal from "sweetalert2";
 import { API_URL } from "../../config/api";
 
-// Profesores e instructores que se registraron solos y esperan que un admin los habilite
 function AprobarUsuario({ user, onSaved }) {
   const [aprobando, setAprobando] = useState(false);
   if (user.approved !== false) return null;

@@ -30,7 +30,6 @@ const Administrators = () => {
     const [searchTerm, setSearchTerm] = useState("");
 
 
-    // Reemplaza al usuario editado en la lista sin recargar la página
     const actualizar = (editado) => {
       const reemplazar = (lista) => (lista || []).map((u) => (u.id === editado.id ? editado : u));
       setAdmins(reemplazar);

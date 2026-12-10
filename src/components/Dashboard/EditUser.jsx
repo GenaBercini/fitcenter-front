@@ -21,7 +21,6 @@ import {
 import Swal from "sweetalert2";
 import { API_URL } from "../../config/api";
 
-// Mismas reglas que valida el back
 const REGLAS = {
   nombre: /^[\p{L}' -]{2,50}$/u,
   telefono: /^[0-9]{7,15}$/,

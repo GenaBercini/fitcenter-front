@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { API_URL } from "../config/api";
 
-// El back además controla que no haya más de 2 clases del mismo tipo a la vez
 export const MAX_CLASES_A_LA_VEZ = 2;
 
 export const LIMITES_CLASE = {
@@ -10,10 +9,8 @@ export const LIMITES_CLASE = {
   capacity: { min: 1, max: 500 },
 };
 
-// Saca espacios al principio/final y deja un solo espacio entre palabras
 export const limpiar = (valor) => String(valor ?? "").trim().replace(/\s+/g, " ");
 
-// "08:30" o "08:30:00" -> minutos desde las 00:00 (o null si no es válida)
 export const aMinutos = (hora) => {
   const m = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(String(hora ?? "").trim());
   if (!m) return null;
@@ -23,10 +20,8 @@ export const aMinutos = (hora) => {
   return h * 60 + min;
 };
 
-// "08:30:00" -> "08:30" (lo que espera un <input type="time">)
 export const horaCorta = (hora) => (hora ? String(hora).slice(0, 5) : "");
 
-// Errores del formulario de clase; con pedirInstructor = false no se exige instructor
 export const validarClase = (datos, { pedirInstructor = true } = {}) => {
   const { name, description, startTime, endTime, capacity, instructorId } = datos;
   const errores = {};
@@ -65,7 +60,6 @@ export const validarClase = (datos, { pedirInstructor = true } = {}) => {
   return errores;
 };
 
-// Tipos de clase que ya existen, para sugerirlos al escribir
 export const useTiposDeClase = (activo = true) => {
   const [tipos, setTipos] = useState([]);
 

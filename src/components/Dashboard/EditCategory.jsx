@@ -48,7 +48,6 @@ function EditCategory({category}) {
                     location.reload();
                 });
                 } else {
-                // Por ejemplo: ya existe otra categoría con ese nombre
                 Swal.fire({ title: "No se pudo modificar la categoría", text: data.msg || data.message || "Error al modificar la categoría", icon: "error" });
                 }
             })
@@ -80,7 +79,7 @@ function EditCategory({category}) {
                 src={
                 image instanceof File
                     ? URL.createObjectURL(image)
-                    : `${API_URL}/uploads/${image}` // si es string, usar URL del servidor
+                    : `${API_URL}/uploads/${image}`
                 }
                 alt="Vista previa"
                 style={{ width: "100%", borderRadius: "8px", marginBottom: "10px" }}

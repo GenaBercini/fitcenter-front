@@ -37,7 +37,6 @@ import PasswordInput from "./PasswordInput";
 import ImageInput from "../Landing/ImageInput";
 import { FcGoogle } from "react-icons/fc";
 
-// Foto que se usa si la persona no sube ninguna (la foto es opcional)
 const IMAGEN_POR_DEFECTO =
   "https://cgkwvxeecaiaejwsuurm.supabase.co/storage/v1/object/public/user-images/public/4b194a8e-e783-4d30-8da4-3719363e89a8.png";
 
@@ -54,7 +53,6 @@ const FORM_INICIAL = {
   esInstructor: false,
 };
 
-// Nombres de los campos del back -> nombres del formulario
 const CAMPOS_DEL_BACK = {
   first_name: "nombre",
   last_name: "apellido",
@@ -65,10 +63,9 @@ const CAMPOS_DEL_BACK = {
   registration_number: "nroMatricula",
 };
 
-// La foto de perfil se achica antes de mandarla
 const TIPOS_FOTO = ["image/png", "image/jpeg", "image/webp"];
-const MAX_MB_FOTO = 10; // tamaño máximo del archivo original
-const MAX_LADO_FOTO = 512; // px: suficiente para un avatar y pesa poco
+const MAX_MB_FOTO = 10;
+const MAX_LADO_FOTO = 512;
 
 const reducirFoto = (file) =>
   new Promise((resolve, reject) => {
@@ -80,7 +77,7 @@ const reducirFoto = (file) =>
       canvas.width = Math.round(img.width * escala);
       canvas.height = Math.round(img.height * escala);
       const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#fff"; // las PNG transparentes quedan con fondo blanco
+      ctx.fillStyle = "#fff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
@@ -97,7 +94,7 @@ export default function AuthModal() {
   const { isAuthModalOpen, closeAuthModal, signIn, signUp, resendConfirmation } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
   const [loading, setLoading] = useState(false);
-  const [tabIndex, setTabIndex] = useState(0); // 0 = Cliente, 1 = Profesor
+  const [tabIndex, setTabIndex] = useState(0);
   const [disabledSend, setDisabledSend] = useState(true);
   const [errorGeneral, setErrorGeneral] = useState("");
   const [faltaConfirmar, setFaltaConfirmar] = useState(false);
@@ -106,7 +103,6 @@ export default function AuthModal() {
   const navigate = useNavigate();
   const toast = useToast();
 
-  // Cartel a mostrar cuando el modal termine de cerrarse
   const avisoAlCerrar = useRef(null);
 
   const { values, errors, handleChange, validateForm, handleResetForm, setErrors } =
@@ -130,7 +126,7 @@ export default function AuthModal() {
 
   const handleSetImage = async (e) => {
     const file = e.target.files[0];
-    e.target.value = ""; // para poder volver a elegir el mismo archivo
+    e.target.value = "";
     if (!file) return;
     setErrorFoto("");
 
@@ -176,7 +172,6 @@ export default function AuthModal() {
 
       handleCloseModal();
     } catch (err) {
-      // El modal queda abierto con lo que se escribió, y el error se muestra adentro
       setErrorGeneral(err.message);
       setFaltaConfirmar(err.code === "email_not_confirmed");
     } finally {
@@ -225,7 +220,6 @@ export default function AuthModal() {
         email: values.email.trim(),
         password: values.password,
         role: rolUser,
-        // La foto es opcional: solo se manda si se eligió una
         ...(fotoPropia && { image: values.imagen }),
         ...(tabIndex === 1 && { registration_number: values.nroMatricula.trim() }),
       };
@@ -467,8 +461,6 @@ export default function AuthModal() {
             {isLogin ? "¿No tienes cuenta? Regístrate" : "¿Ya tienes cuenta? Inicia sesión"}
           </Text>
 
-          {/* Con Google la cuenta se crea como cliente: profesores e instructores
-              necesitan matrícula, así que se registran con el formulario */}
           {(isLogin || tabIndex === 0) && (
             <VStack spacing={1} align="center" mt={2}>
               <Button

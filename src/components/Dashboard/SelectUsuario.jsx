@@ -9,7 +9,6 @@ import {
 } from "@chakra-ui/react";
 import { nombreUsuario } from "../../utils/useUsuariosPorRol";
 
-// Selector obligatorio de un usuario (profesor, instructor)
 function SelectUsuario({ label, rolTexto, lista, value, onChange, onBlur, error, ...rest }) {
   const vacia = !lista.loading && !lista.error && lista.data.length === 0;
 

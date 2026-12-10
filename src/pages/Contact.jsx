@@ -56,7 +56,7 @@ function ContactItem({ icon, children }) {
 export default function Contact() {
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
+  const [status, setStatus] = useState("idle");
   const [feedback, setFeedback] = useState("");
 
   const handleChange = (e) => {
@@ -118,7 +118,6 @@ export default function Contact() {
         </Box>
 
         <SimpleGrid columns={{ base: 1, md: 5 }} spacing={{ base: 8, md: 12 }} alignItems="start">
-          {/* Formulario */}
           <Box as="form" onSubmit={handleSubmit} noValidate gridColumn={{ md: "span 3" }}>
             <Stack spacing={5}>
               <Stack direction={{ base: "column", sm: "row" }} spacing={5}>
@@ -188,7 +187,6 @@ export default function Contact() {
             </Stack>
           </Box>
 
-          {/* Datos de contacto */}
           <Stack
             gridColumn={{ md: "span 2" }}
             bg={ULTRAMAR}

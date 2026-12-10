@@ -206,7 +206,6 @@ function Schedule() {
   return (
     <Box bg={bgPage} minH="100vh" py={6}>
       <Container maxW="7xl">
-        {/* Botón Volver al Panel */}
         <Button
           leftIcon={<ArrowBackIcon />}
           variant="ghost"
@@ -330,7 +329,6 @@ function Schedule() {
         )}
       </Container>
 
-      {/* Modal Confirmación */}
       <Modal isOpen={isOpen} onClose={onClose} isCentered>
         <ModalOverlay />
         <ModalContent borderRadius="2xl">

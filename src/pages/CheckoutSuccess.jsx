@@ -18,8 +18,6 @@ export default function CheckoutSuccess() {
       fetchActiveCart();
       return;
     }
-    // Stripe avisa el pago al back por su cuenta: se vuelve a pedir el usuario
-    // para que la membresía nueva aparezca sin recargar
     const actualizarUsuario = async () => {
       try {
         const res = await fetch(`${API_URL}/users/session`, { credentials: "include" });
@@ -27,7 +25,7 @@ export default function CheckoutSuccess() {
         const data = await res.json();
         if (data?.data) updateUser(data.data);
       } catch {
-        // si falla, se actualiza la próxima vez que entre
+        // se actualiza la próxima vez que entre
       }
     };
     actualizarUsuario();

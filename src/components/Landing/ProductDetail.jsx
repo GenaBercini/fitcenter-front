@@ -32,7 +32,7 @@ export default function ProductDetail({ isOpen, onClose, product }) {
     try {
       for (let i = 0; i < quantity; i++) {
         const agregado = await addToCart(product.id);
-        if (agregado === false) break; // sin stock: el aviso ya se mostró
+        if (agregado === false) break;
       }
       setQuantity(1);
       onClose();

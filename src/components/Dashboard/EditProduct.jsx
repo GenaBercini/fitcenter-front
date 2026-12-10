@@ -80,7 +80,6 @@ function EditProduct({product}) {
                     location.reload();
                 });
                 } else {
-                // Por ejemplo: ya existe otro producto con ese nombre
                 Swal.fire({ title: "Error", text: data.msg || data.message || "No se pudo modificar el producto", icon: "error" });
                 }
             })

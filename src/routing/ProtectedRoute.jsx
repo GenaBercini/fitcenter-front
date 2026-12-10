@@ -2,7 +2,6 @@ import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { Flex, Spinner, Text } from "@chakra-ui/react";
 
-// A dónde mandar a cada rol si entra a una página que no es para él
 const INICIO_POR_ROL = {
   admin: "/dashboard",
   instructor: "/instructor",
@@ -10,7 +9,6 @@ const INICIO_POR_ROL = {
   client: "/home",
 };
 
-// roles (opcional): lista de roles que pueden entrar. Sin roles, alcanza con tener sesión.
 export const ProtectedRoute = ({ roles } = {}) => {
   const { user, loading } = useAuth();
   if (loading) {

@@ -3,7 +3,6 @@ import { useState } from "react";
 export function useFormValidation(initialValues = {}) {
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
-  // Campos que la persona ya tocó: solo esos muestran error mientras escribe
   const [touched, setTouched] = useState({});
 
   const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -11,7 +10,6 @@ export function useFormValidation(initialValues = {}) {
     /.{6,}/.test(password) &&
     (password.match(/[A-Z]/g) || []).length >= 2 &&
     /[0-9]/.test(password);
-  // Mismas reglas que valida el back al registrar (users.controller.js)
   const validateAddress = (address) => {
     const largo = String(address || "").trim().length;
     return largo >= 5 && largo <= 120;
@@ -60,7 +58,6 @@ export function useFormValidation(initialValues = {}) {
             newErrors.direccion = "La dirección debe tener entre 5 y 120 caracteres";
           break;
         case "imagen":
-          // La foto es opcional: no se valida acá (el tipo y el tamaño se controlan al elegirla)
           break;
         case "nroMatricula":
           if (!value) newErrors.nroMatricula = "La matrícula es obligatoria";

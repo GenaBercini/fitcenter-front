@@ -13,7 +13,6 @@ export default function CheckoutCancel() {
   const { user } = useAuth();
   const { fetchActiveCart } = useCart();
 
-  // El carrito quedó esperando el pago: se vuelve a abrir con sus productos
   useEffect(() => {
     if (esMembresia || !user?.id) return;
     axios

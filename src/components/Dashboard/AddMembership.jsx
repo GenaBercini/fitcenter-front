@@ -55,7 +55,7 @@ function AddMembership({ onSaved }) {
       try {
         data = JSON.parse(rawText);
       } catch {
-        // la respuesta no era JSON: se usa data vacío
+        // la respuesta no era JSON
       }
 
       if (res.ok || data.success || data.id) {

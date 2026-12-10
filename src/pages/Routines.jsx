@@ -282,7 +282,6 @@ function Routines() {
   return (
     <Box bg={bgPage} minH="100vh" py={6}>
       <Container maxW="7xl">
-        {/* Botón Volver al Panel */}
         <Button
           leftIcon={<ArrowBackIcon />}
           variant="ghost"
@@ -392,7 +391,6 @@ function Routines() {
         )}
       </Container>
 
-      {/* Modal Detalles */}
       <Modal
         isOpen={isDetailsOpen}
         onClose={onDetailsClose}
@@ -454,7 +452,6 @@ function Routines() {
         </ModalContent>
       </Modal>
 
-      {/* Modal Confirmación */}
       <Modal isOpen={isInscriptionOpen} onClose={onInscriptionClose} isCentered>
         <ModalOverlay />
         <ModalContent borderRadius="2xl">

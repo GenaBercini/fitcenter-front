@@ -32,7 +32,6 @@ export default function Landing() {
 
   return (
     <Box p={4}>
-      {/* 1. HERO SECTION */}
       <Box
         mt={4}
         mb={4}
@@ -58,7 +57,6 @@ export default function Landing() {
             </Button>
           </VStack>
 
-          {/* Columna Derecha: Imagen */}
           <Box
             position={{ base: "relative", md: "absolute" }}
             right={0}
@@ -73,7 +71,6 @@ export default function Landing() {
               h="100%"
               objectFit="cover"
             />
-            {/* Degradado */}
             <Box
               position="absolute"
               top={0}
@@ -87,7 +84,6 @@ export default function Landing() {
         </Stack>
       </Box>
 
-      {/* 2. MÉTRICAS / ESTADÍSTICAS */}
       <Container maxW="7xl" py={4}>
         <SimpleGrid
           columns={[1, 2, 4]}
@@ -114,12 +110,10 @@ export default function Landing() {
         </SimpleGrid>
       </Container>
 
-      {/* 3. SECCIÓN DE PRODUCTOS */}
       <Container maxW="7xl" py={8}>
         <ProductsSection />
       </Container>
 
-      {/* 4. SECCIÓN DE MEMBRESÍAS / PRECIOS */}
       <Container maxW="7xl" py={8} id="membership-section" ref={pricingRef}>
         <Box textAlign="center" mb={6}>
           <Heading textAlign="center" size="xl" color="gray.800" mb={2}>

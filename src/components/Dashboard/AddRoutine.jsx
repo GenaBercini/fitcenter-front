@@ -23,7 +23,6 @@ import { API_URL } from "../../config/api";
 import useUsuariosPorRol, { listaNoDisponible } from "../../utils/useUsuariosPorRol";
 import SelectUsuario from "./SelectUsuario";
 
-/* Mismas reglas que valida el back (routines.controllers.js) */
 const LIMITES = {
   typeRoutine: { min: 2, max: 60 },
   descRoutine: { min: 2, max: 255 },
@@ -52,7 +51,6 @@ const validar = ({ typeRoutine, descRoutine, professorId }) => {
 
 const FORM_VACIO = { typeRoutine: "", descRoutine: "", professorId: "", activa: true };
 
-// Sin routine crea una nueva; con routine la edita
 function AddRoutine({ onSaved, routine }) {
   const editando = !!routine;
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -64,7 +62,6 @@ function AddRoutine({ onSaved, routine }) {
   const [guardando, setGuardando] = useState(false);
   const profesores = useUsuariosPorRol("professor", isOpen);
 
-  // El cartel de éxito se muestra cuando el modal terminó de cerrarse
   const rutinaCreada = useRef(null);
 
   const errores = validar(form);
@@ -114,7 +111,6 @@ function AddRoutine({ onSaved, routine }) {
           typeRoutine: limpiar(form.typeRoutine),
           descRoutine: limpiar(form.descRoutine),
           professorId: Number(form.professorId),
-          // Al editar, el estado se cambia con el switch de la tabla
           ...(!editando && { disabled: !form.activa }),
         }),
       });

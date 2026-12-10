@@ -58,7 +58,7 @@ function AddCategory({ buttonLabel = "Agregar categoría" }) {
       try {
         data = JSON.parse(rawText);
       } catch {
-        // En caso de que el servidor responda texto plano
+        // la respuesta no era JSON
       }
 
       if (res.ok || data.success || data.id) {
