@@ -18,6 +18,7 @@ import {
 import Swal from "sweetalert2";
 
 import { API_URL } from "../../config/api";
+import ajustarImagen from "../../utils/ajustarImagen";
 
 function AddCategory({ buttonLabel = "Agregar categoría" }) {
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -129,7 +130,11 @@ function AddCategory({ buttonLabel = "Agregar categoría" }) {
               <Input
                 type="file"
                 accept="image/*"
-                onChange={(e) => setImage(e.target.files[0])}
+                onChange={(e) =>
+                  ajustarImagen(e.target.files[0])
+                    .then(setImage)
+                    .catch((err) => Swal.fire("Imagen inválida", err.message, "error"))
+                }
               />
             </FormControl>
 

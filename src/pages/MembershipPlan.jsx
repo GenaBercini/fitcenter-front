@@ -11,6 +11,7 @@ import {
 } from "@chakra-ui/react";
 import { FaCheck } from "react-icons/fa";
 import axios from "axios";
+import Swal from "sweetalert2";
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import API_URL from "../config/api";
@@ -37,6 +38,22 @@ const plans = [
     scale: 1,
   },
 ];
+
+const DIA_MS = 24 * 60 * 60 * 1000;
+const fecha = (d) => new Date(d).toLocaleDateString("es-AR");
+
+const estadoDelPlan = (user, plan) => {
+  const fin = user?.membershipEndDate ? new Date(user.membershipEndDate) : null;
+  const vigente = ["Basic", "Premium"].includes(user?.membershipType) && fin && fin > new Date();
+  if (!vigente) return { texto: "Seleccionar", puedePagar: true };
+  if (user.membershipType !== plan) {
+    return { texto: `Tenés el plan ${user.membershipType}`, puedePagar: false };
+  }
+  if (fin - new Date() > 31 * DIA_MS) {
+    return { texto: `Pagado hasta el ${fecha(fin)}`, puedePagar: false };
+  }
+  return { texto: "Pagar el mes siguiente", puedePagar: true, aviso: `Tu plan vence el ${fecha(fin)}` };
+};
 
 export default function Membership() {
   const { user, loading: authLoading, openAuthModal } = useAuth();
@@ -78,7 +95,7 @@ export default function Membership() {
       window.location.assign(url);
     } catch (err) {
       console.error("Error con el checkout de membresía:", err);
-      window.alert(`No se pudo iniciar el pago: ${err.message}`);
+      Swal.fire({ icon: "error", title: "No se pudo iniciar el pago", text: err.message });
     } finally {
       setCheckoutLoading(false);
     }
@@ -87,73 +104,81 @@ export default function Membership() {
   return (
     <Center py={6}>
       <HStack spacing={6} align="flex-start">
-        {plans.map((plan) => (
-          <Box
-            id="membership-section"
-            key={plan.name}
-            maxW={"330px"}
-            w={"full"}
-            transform={`scale(${plan.scale})`}
-            boxShadow={"2xl"}
-            rounded={"md"}
-            overflow={"hidden"}
-            display="flex"
-            flexDirection="column"
-            justifyContent="space-between"
-            bg="white"
-          >
-            <Stack textAlign={"center"} p={6} align={"center"}>
-              <Text
-                fontSize={"sm"}
-                fontWeight={500}
-                p={2}
-                px={3}
-                color={"blue.500"}
-                rounded={"full"}
-                borderWidth="1px"
-                borderColor="blue.500"
-              >
-                {plan.name}
-              </Text>
-              <Stack direction={"row"} align={"center"} justify={"center"}>
-                <Text fontSize={"3xl"} color="blue.400">
-                  $
+        {plans.map((plan) => {
+          const estado = estadoDelPlan(user, plan.name);
+          return (
+            <Box
+              id="membership-section"
+              key={plan.name}
+              maxW={"330px"}
+              w={"full"}
+              transform={`scale(${plan.scale})`}
+              boxShadow={"2xl"}
+              rounded={"md"}
+              overflow={"hidden"}
+              display="flex"
+              flexDirection="column"
+              justifyContent="space-between"
+              bg="white"
+            >
+              <Stack textAlign={"center"} p={6} align={"center"}>
+                <Text
+                  fontSize={"sm"}
+                  fontWeight={500}
+                  p={2}
+                  px={3}
+                  color={"blue.500"}
+                  rounded={"full"}
+                  borderWidth="1px"
+                  borderColor="blue.500"
+                >
+                  {plan.name}
                 </Text>
-                <Text fontSize={"6xl"} fontWeight={800} color="blue.500">
-                  {plan.price}
-                </Text>
-                <Text color={"gray.500"}>/mensuales</Text>
+                <Stack direction={"row"} align={"center"} justify={"center"}>
+                  <Text fontSize={"3xl"} color="blue.400">
+                    $
+                  </Text>
+                  <Text fontSize={"6xl"} fontWeight={800} color="blue.500">
+                    {plan.price}
+                  </Text>
+                  <Text color={"gray.500"}>/mensuales</Text>
+                </Stack>
               </Stack>
-            </Stack>
 
-            <Box px={6} py={6}>
-              <List spacing={3} minH="110px">
-                {plan.benefits.map((b, i) => (
-                  <ListItem key={i}>
-                    <ListIcon as={FaCheck} color="blue.500" />
-                    {b}
-                  </ListItem>
-                ))}
-              </List>
+              <Box px={6} py={6}>
+                <List spacing={3} minH="110px">
+                  {plan.benefits.map((b, i) => (
+                    <ListItem key={i}>
+                      <ListIcon as={FaCheck} color="blue.500" />
+                      {b}
+                    </ListItem>
+                  ))}
+                </List>
 
-              <Button
-                mt={6}
-                w={"full"}
-                bg={"blue.500"}
-                color={"white"}
-                rounded={"xl"}
-                boxShadow={"0 5px 20px 0px rgb(219, 39, 119 / 63%)"}
-                _hover={{ bg: "blue.500" }}
-                _focus={{ bg: "blue.500" }}
-                isLoading={checkoutLoading}
-                isDisabled={authLoading}
-                onClick={() => handleMembershipCheckout(plan.name)}
-              >
-                Seleccionar
-              </Button>
+                <Button
+                  mt={6}
+                  w={"full"}
+                  bg={"blue.500"}
+                  color={"white"}
+                  rounded={"xl"}
+                  boxShadow={"0 5px 20px 0px rgb(219, 39, 119 / 63%)"}
+                  _hover={{ bg: "blue.500" }}
+                  _focus={{ bg: "blue.500" }}
+                  isLoading={checkoutLoading}
+                  isDisabled={authLoading || !estado.puedePagar}
+                  onClick={() => handleMembershipCheckout(plan.name)}
+                >
+                  {estado.texto}
+                </Button>
+                {estado.aviso && (
+                  <Text mt={2} fontSize="sm" color="gray.500" textAlign="center">
+                    {estado.aviso}
+                  </Text>
+                )}
+              </Box>
             </Box>
-          </Box>
-        ))}
+          );
+        })}
       </HStack>
     </Center>
   );

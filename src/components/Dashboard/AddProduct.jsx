@@ -24,6 +24,7 @@ import {
 import Swal from "sweetalert2";
 
 import { API_URL } from "../../config/api";
+import ajustarImagen from "../../utils/ajustarImagen";
 
 function AddProduct() {
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -139,7 +140,11 @@ function AddProduct() {
               type="file"
               accept="image/*"
               mb={2}
-              onChange={(e) => setImage(e.target.files[0])}
+              onChange={(e) =>
+                  ajustarImagen(e.target.files[0])
+                    .then(setImage)
+                    .catch((err) => Swal.fire("Imagen inválida", err.message, "error"))
+                }
             />
 
             <Input

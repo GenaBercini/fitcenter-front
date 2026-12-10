@@ -84,10 +84,7 @@ export default function Activities() {
 
         toast({
           title: "No se pudo inscribir",
-          description:
-            errMsg === "You already have an activity"
-              ? "Ya tienes una actividad registrada. Cancela tu inscripción actual para elegir otra."
-              : errMsg,
+          description: errMsg,
           status: "warning",
           duration: 3500,
           isClosable: true,

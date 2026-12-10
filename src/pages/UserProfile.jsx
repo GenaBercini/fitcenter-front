@@ -18,6 +18,7 @@ import {
 } from "@chakra-ui/react";
 import { useAuth } from "../context/AuthContext";
 import { API_URL } from "../config/api";
+import Swal from "sweetalert2";
 
 const UserProfile = () => {
   const {
@@ -44,6 +45,40 @@ const UserProfile = () => {
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const membresiaActiva =
+    ["Basic", "Premium"].includes(user?.membershipType) &&
+    user?.membershipEndDate &&
+    new Date(user.membershipEndDate) > new Date();
+
+  const darDeBaja = async () => {
+    const { isConfirmed } = await Swal.fire({
+      icon: "warning",
+      title: "¿Dar de baja la membresía?",
+      text: "Perdés el acceso desde ahora y los días que quedan no se devuelven.",
+      showCancelButton: true,
+      confirmButtonText: "Dar de baja",
+      cancelButtonText: "Volver",
+      confirmButtonColor: "#E53E3E",
+    });
+    if (!isConfirmed) return;
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${API_URL}/users/${user.id}/membership/cancel`, {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        credentials: "include",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || "No se pudo dar de baja");
+      const actualizado = { ...user, ...data.data };
+      setUser(actualizado);
+      updateUser(actualizado);
+      Swal.fire({ icon: "success", title: "Membresía dada de baja", timer: 1800, showConfirmButton: false });
+    } catch (err) {
+      Swal.fire({ icon: "error", title: "No se pudo dar de baja", text: err.message });
+    }
   };
 
   const handleSave = async () => {
@@ -214,22 +249,28 @@ const UserProfile = () => {
               <Box textAlign="left">
                 <Badge
                   colorScheme={
-                    user.membershipType === "premium"
-                      ? "green"
-                      : user.membershipType === "basic"
-                        ? "blue"
-                        : "gray"
+                    membresiaActiva
+                      ? user.membershipType === "Premium"
+                        ? "green"
+                        : "blue"
+                      : "gray"
                   }
                   px={2}
                   py={1}
                   borderRadius="md"
                 >
-                  {user.membershipType === "premium"
-                    ? "Premium"
-                    : user.membershipType === "basic"
-                      ? "Basic"
-                      : "Sin membresía"}
+                  {membresiaActiva ? user.membershipType : "Sin membresía"}
                 </Badge>
+                {membresiaActiva && (
+                  <>
+                    <Text fontSize="sm" color="gray.500" mt={1}>
+                      Vence el {new Date(user.membershipEndDate).toLocaleDateString("es-AR")}
+                    </Text>
+                    <Button size="xs" mt={2} colorScheme="red" variant="outline" onClick={darDeBaja}>
+                      Dar de baja
+                    </Button>
+                  </>
+                )}
               </Box>
             </Box>
           </Box>
