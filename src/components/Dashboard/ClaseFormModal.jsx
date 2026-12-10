@@ -72,7 +72,11 @@ function ClaseFormModal({ isOpen, onClose, clase = null, onSaved }) {
   const cambiar = (campo) => (e) => {
     const valor = e.target.value;
     setForm((prev) => ({ ...prev, [campo]: valor }));
-    setErroresServidor((prev) => ({ ...prev, [campo]: undefined }));
+    setErroresServidor((prev) => ({
+      ...prev,
+      [campo]: undefined,
+      ...(["startTime", "endTime"].includes(campo) ? { instructorId: undefined } : {}),
+    }));
     setErrorGeneral("");
     if (["name", "startTime", "endTime"].includes(campo)) setChoqueHorario(false);
   };
@@ -100,7 +104,7 @@ function ClaseFormModal({ isOpen, onClose, clase = null, onSaved }) {
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok || data.success === false) {
-        if (res.status === 409) {
+        if (res.status === 409 && !data.errors?.instructorId) {
           setChoqueHorario(true);
         } else if (data.errors) {
           setErroresServidor(data.errors);
