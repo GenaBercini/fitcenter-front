@@ -34,7 +34,6 @@ const VACIO = {
   phone: "",
   email: "",
   password: "",
-  registration_number: "",
 };
 
 export default function AddUser({ role, label, onSaved }) {
@@ -46,8 +45,7 @@ export default function AddUser({ role, label, onSaved }) {
   const [errorGeneral, setErrorGeneral] = useState("");
   const [guardando, setGuardando] = useState(false);
 
-  const pideMatricula = role === "professor" || role === "instructor";
-  const errores = validarUsuario(form, { pideMatricula, conCuenta: true });
+  const errores = validarUsuario(form, { conCuenta: true });
   const errorDe = (campo) => erroresServidor[campo] || (intentoGuardar && errores[campo]) || "";
 
   const abrir = () => {
@@ -83,7 +81,6 @@ export default function AddUser({ role, label, onSaved }) {
           phone: soloNumeros(form.phone),
           email: limpiar(form.email).toLowerCase(),
           password: form.password,
-          registration_number: limpiar(form.registration_number),
           role,
         }),
       });
@@ -162,7 +159,6 @@ export default function AddUser({ role, label, onSaved }) {
               </InputGroup>
               {ayudaOError("password")}
             </FormControl>
-            {pideMatricula && campo("registration_number", "Número de matrícula", { isRequired: true })}
           </ModalBody>
           <ModalFooter>
             <Button variant="ghost" mr={3} onClick={onClose}>

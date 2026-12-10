@@ -49,7 +49,6 @@ const FORM_INICIAL = {
   direccion: "",
   celular: "",
   imagen: IMAGEN_POR_DEFECTO,
-  nroMatricula: "",
   esInstructor: false,
 };
 
@@ -60,7 +59,6 @@ const CAMPOS_DEL_BACK = {
   phone: "celular",
   email: "email",
   password: "password",
-  registration_number: "nroMatricula",
 };
 
 const TIPOS_FOTO = ["image/png", "image/jpeg", "image/webp"];
@@ -113,11 +111,10 @@ export default function AuthModal() {
   useEffect(() => {
     const requiredFields = isLogin
       ? ["email", "password"]
-      : tabIndex === 1
-        ? ["nombre", "apellido", "direccion", "celular", "email", "password", "confirmPassword", "nroMatricula"]
-        : ["nombre", "apellido", "direccion", "celular", "email", "password", "confirmPassword"];
-    setDisabledSend(requiredFields.some((field) => !values[field] || errors[field]));
-  }, [values, errors, isLogin, tabIndex]);
+      : ["nombre", "apellido", "email", "password", "confirmPassword"];
+    const opcionalesConError = isLogin ? [] : ["direccion", "celular"].filter((field) => errors[field]);
+    setDisabledSend(requiredFields.some((field) => !values[field] || errors[field]) || opcionalesConError.length > 0);
+  }, [values, errors, isLogin]);
 
   const limpiarAvisos = () => {
     setErrorGeneral("");
@@ -199,7 +196,7 @@ export default function AuthModal() {
 
   const handleRegister = async () => {
     const fields = ["nombre", "apellido", "direccion", "celular", "email", "password", "confirmPassword"];
-    if (tabIndex === 1) fields.push("nroMatricula", "esInstructor");
+    if (tabIndex === 1) fields.push("esInstructor");
     const valid = validateForm(fields);
     if (!valid) {
       setErrorGeneral("Revisá los campos marcados en rojo.");
@@ -221,7 +218,6 @@ export default function AuthModal() {
         password: values.password,
         role: rolUser,
         ...(fotoPropia && { image: values.imagen }),
-        ...(tabIndex === 1 && { registration_number: values.nroMatricula.trim() }),
       };
       const result = await signUp(userData);
 
@@ -425,14 +421,6 @@ export default function AuthModal() {
                         />
                         {tabIndex === 1 && (
                           <>
-                            <ValidatedInput
-                              type="nroMatricula"
-                              field="nroMatricula"
-                              placeholder="Numero de Matricula"
-                              errors={errors}
-                              values={values}
-                              handleChange={handleChange}
-                            />
                             <FormControl display="flex" alignItems="center">
                               <FormLabel htmlFor="instructor" mb="0">
                                 Soy instructor (doy clases)

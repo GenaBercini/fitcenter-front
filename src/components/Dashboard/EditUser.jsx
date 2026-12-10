@@ -23,14 +23,13 @@ import Swal from "sweetalert2";
 import { API_URL } from "../../config/api";
 import { AYUDA, limpiar, validarUsuario } from "../../utils/reglasUsuario";
 
-const validar = (form, pideMatricula) => validarUsuario(form, { pideMatricula });
+const validar = (form) => validarUsuario(form);
 
 const desdeUsuario = (u) => ({
   first_name: u.first_name || "",
   last_name: u.last_name || "",
   phone: u.phone || "",
   address: u.address || "",
-  registration_number: u.registration_number || "",
 });
 
 function EditUser({ user, onSaved }) {
@@ -42,8 +41,8 @@ function EditUser({ user, onSaved }) {
   const [guardando, setGuardando] = useState(false);
   const guardado = useRef(false);
 
-  const pideMatricula = user.role === "professor" || user.role === "instructor";
-  const errores = validar(form, pideMatricula);
+  const esStaff = user.role === "professor" || user.role === "instructor";
+  const errores = validar(form);
   const errorDe = (campo) => erroresServidor[campo] || (intentoGuardar && errores[campo]) || "";
 
   const abrir = () => {
@@ -75,7 +74,6 @@ function EditUser({ user, onSaved }) {
           last_name: limpiar(form.last_name),
           phone: limpiar(form.phone).replace(/[\s-]/g, "") || null,
           address: limpiar(form.address) || null,
-          ...(pideMatricula && { registration_number: limpiar(form.registration_number) }),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -143,7 +141,12 @@ function EditUser({ user, onSaved }) {
               {campo("last_name", "Apellido", { isRequired: true })}
               {campo("phone", "Teléfono", { inputMode: "numeric" })}
               {campo("address", "Dirección")}
-              {pideMatricula && campo("registration_number", "Matrícula", { isRequired: true })}
+              {esStaff && (
+                <FormControl>
+                  <FormLabel fontSize="sm">Matrícula</FormLabel>
+                  <Input value={user.registration_number || "Se asigna sola"} isReadOnly bg="gray.50" />
+                </FormControl>
+              )}
               <FormControl>
                 <FormLabel fontSize="sm">Email</FormLabel>
                 <Input value={user.email} isReadOnly bg="gray.50" />
