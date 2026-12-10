@@ -20,15 +20,23 @@ import {
 } from "@chakra-ui/react";
 import { useState } from "react";
 import { useCart } from "../../context/cartContext";
+import { useAuth } from "../../context/AuthContext";
 import { getImageUrl } from "../../config/api";
 
 export default function ProductDetail({ isOpen, onClose, product }) {
   const [quantity, setQuantity] = useState(1);
   const { addToCart } = useCart();
+  const { user, loading: authLoading, openAuthModal } = useAuth();
 
   if (!product) return null;
 
   const handleAdd = async () => {
+    if (authLoading) return;
+    if (!user?.id) {
+      onClose();
+      openAuthModal();
+      return;
+    }
     try {
       for (let i = 0; i < quantity; i++) {
         const agregado = await addToCart(product.id);
