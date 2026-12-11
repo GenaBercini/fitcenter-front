@@ -20,6 +20,13 @@ import { useAuth } from "../context/AuthContext";
 import { API_URL } from "../config/api";
 import BajaMembresia from "../components/Dashboard/BajaMembresia";
 
+const INICIO_POR_ROL = {
+  admin: "/dashboard",
+  instructor: "/instructor",
+  professor: "/professor",
+  client: "/home",
+};
+
 const UserProfile = () => {
   const {
     user: authUser,
@@ -220,36 +227,41 @@ const UserProfile = () => {
                 {user.banned ? "Baneado" : "Activo"}
               </Text>
 
-              <Text color="gray.500" textAlign="left">
-                Membresía:
-              </Text>
+              {/* La membresía solo tiene sentido para los clientes */}
+              {user.role === "client" && (
+                <>
+                  <Text color="gray.500" textAlign="left">
+                    Membresía:
+                  </Text>
 
-              <Box textAlign="left">
-                <Badge
-                  colorScheme={
-                    membresiaActiva
-                      ? user.membershipType === "Premium"
-                        ? "green"
-                        : "blue"
-                      : "gray"
-                  }
-                  px={2}
-                  py={1}
-                  borderRadius="md"
-                >
-                  {membresiaActiva ? user.membershipType : "Sin membresía"}
-                </Badge>
-                {membresiaActiva && (
-                  <>
-                    <Text fontSize="sm" color="gray.500" mt={1}>
-                      Vence el {new Date(user.membershipEndDate).toLocaleDateString("es-AR")}
-                    </Text>
-                    <Box mt={2}>
-                      <BajaMembresia user={user} onSaved={actualizarMembresia} propia />
-                    </Box>
-                  </>
-                )}
-              </Box>
+                  <Box textAlign="left">
+                    <Badge
+                      colorScheme={
+                        membresiaActiva
+                          ? user.membershipType === "Premium"
+                            ? "green"
+                            : "blue"
+                          : "gray"
+                      }
+                      px={2}
+                      py={1}
+                      borderRadius="md"
+                    >
+                      {membresiaActiva ? user.membershipType : "Sin membresía"}
+                    </Badge>
+                    {membresiaActiva && (
+                      <>
+                        <Text fontSize="sm" color="gray.500" mt={1}>
+                          Vence el {new Date(user.membershipEndDate).toLocaleDateString("es-AR")}
+                        </Text>
+                        <Box mt={2}>
+                          <BajaMembresia user={user} onSaved={actualizarMembresia} propia />
+                        </Box>
+                      </>
+                    )}
+                  </Box>
+                </>
+              )}
             </Box>
           </Box>
         </VStack>
@@ -278,7 +290,7 @@ const UserProfile = () => {
               <Button
                 variant="outline"
                 colorScheme="gray"
-                onClick={() => navigate("/home")}
+                onClick={() => navigate(INICIO_POR_ROL[user.role] || "/")}
               >
                 Volver
               </Button>

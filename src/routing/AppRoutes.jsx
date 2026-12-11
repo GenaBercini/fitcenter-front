@@ -44,11 +44,12 @@ const AppRoutes = () => (
     <Route path="/contact" element={<Contact />} />
     <Route path="/cart" element={<Cart />} />
     <Route path="/myPurchases" element={<PurchaseHistory />} />
-    <Route path="/home" element={<HomeProfile />} />
-    <Route path="/profile" element={<UserProfile />} />
     <Route path="/memberships" element={<MembershipPlan />} />
 
-    <Route element={<ProtectedRoute />}>
+
+    <Route element={<ProtectedRoute roles={["client"]} />}>
+      <Route path="/home" element={<HomeProfile />} />
+      <Route path="/profile" element={<UserProfile />} />
       <Route path="/activities" element={<Activities />} />
       <Route path="/schedule" element={<Schedule />} />
       <Route path="/routine" element={<Routines />} />
