@@ -41,7 +41,17 @@ const plans = [
 
 const fecha = (d) => new Date(d).toLocaleDateString("es-AR");
 
+const NOMBRE_ROL = { admin: "administrador", professor: "profesor", instructor: "instructor" };
+
 const estadoDelPlan = (user, plan) => {
+  // Las membresías son para clientes
+  if (user && user.role !== "client") {
+    return {
+      texto: "Solo para clientes",
+      puedePagar: false,
+      aviso: `Entraste como ${NOMBRE_ROL[user.role] || user.role}: las membresías son solo para clientes.`,
+    };
+  }
   const fin = user?.membershipEndDate ? new Date(user.membershipEndDate) : null;
   const vigente = ["Basic", "Premium"].includes(user?.membershipType) && fin && fin > new Date();
   if (!vigente) return { texto: "Seleccionar", puedePagar: true };

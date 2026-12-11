@@ -46,7 +46,7 @@ const AppRoutes = () => (
     <Route path="/myPurchases" element={<PurchaseHistory />} />
     <Route path="/memberships" element={<MembershipPlan />} />
 
-    
+
     <Route element={<ProtectedRoute roles={["client"]} />}>
       <Route path="/home" element={<HomeProfile />} />
       <Route path="/profile" element={<UserProfile />} />
